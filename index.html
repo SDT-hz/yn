@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目A 周期1 补偿金领取</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 16px; background-color: #f4f6f8; color: #333; }
+        .container { max-width: 560px; margin: 0 auto; background: white; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+        h2 { color: #1a73e8; text-align: center; margin-top: 0; }
+        .sub { text-align: center; font-size: 13px; color: #666; margin-bottom: 20px; }
+        button { width: 100%; padding: 13px 16px; font-size: 16px; cursor: pointer; background-color: #1a73e8; color: white; border: none; border-radius: 8px; margin-top: 10px; transition: background 0.2s; }
+        button:hover { background-color: #1557b0; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        .btn-secondary { background-color: #34a853; }
+        .btn-secondary:hover { background-color: #2b8a44; }
+        .card { background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 16px; margin-top: 16px; font-size: 14px; line-height: 1.8; }
+        .row { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed #e5e5e5; padding: 6px 0; }
+        .row:last-child { border-bottom: none; }
+        .label { color: #666; }
+        .val { font-family: monospace; font-weight: bold; word-break: break-all; text-align: right; }
+        .highlight { color: #188038; }
+        .error { color: #d93025; font-weight: bold; }
+        .warn { color: #b06000; }
+        input[type="text"] { width: 100%; padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; margin-top: 6px; font-family: monospace; }
+        .input-group { margin-top: 12px; }
+        .input-group label { font-size: 13px; color: #555; display: block; }
+        .note { font-size: 12px; color: #777; margin-top: 8px; line-height: 1.5; }
+        .tx-link { color: #1a73e8; word-break: break-all; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>🎁 项目A 周期1 补偿金领取</h2>
+    <div class="sub">合约地址：0x56f2B47Ab0F694dA753711343dFDFFD409f302BC</div>
+
+    <button id="connectBtn">1. 连接钱包并查询资格</button>
+    <div id="statusMsg" class="note" style="text-align:center;"></div>
+
+    <div id="userCard" class="card hidden">
+        <div class="row"><span class="label">钱包地址</span><span class="val" id="walletAddr">-</span></div>
+        <div class="row"><span class="label">会员ID</span><span class="val" id="memberId">-</span></div>
+        <div class="row"><span class="label">订单金额 (USDT)</span><span class="val" id="orderAmountStr">-</span></div>
+        <div class="row"><span class="label">1000天理论总补偿 (SDT)</span><span class="val" id="totalDeservedStr">-</span></div>
+        <div class="row"><span class="label">当前累计可领 (SDT)</span><span class="val highlight" id="maxClaimableStr">-</span></div>
+        <div class="row"><span class="label">已领取 (SDT)</span><span class="val" id="claimedStr">-</span></div>
+        <div class="row"><span class="label">本次剩余可领 (SDT)</span><span class="val highlight" id="remainingStr">-</span></div>
+        <div class="row"><span class="label">当前免费/额外额度 (SDT)</span><span class="val" id="quotaStr">-</span></div>
+        <div class="row"><span class="label">领取手续费</span><span class="val" id="feeStr">-</span></div>
+
+        <div class="input-group">
+            <label>领取金额 (SDT，填 0 表示一次性领取当前全部剩余可领)：</label>
+            <input type="text" id="claimAmountInput" value="0" placeholder="默认填 0 即可自动领取最大可领金额" />
+        </div>
+
+        <button id="claimBtn" class="btn-secondary">2. 发起领取</button>
+        <div class="note">
+            提示：补偿池共 8001 SDT，按 1000 天线性释放。刚崩盘时每秒释放，建议间隔一段时间再领取；每次领取需支付 BNB 手续费。
+        </div>
+        <div id="txResult" class="note"></div>
+    </div>
+
+    <div id="errorCard" class="card hidden">
+        <div class="error" id="errorMsg"></div>
+    </div>
+</div>
+
+<script>
+    // ====== 配置 ======
+    const CONTRACT_ADDR = "0x56f2B47Ab0F694dA753711343dFDFFD409f302BC";
+    const CYCLE_ID = 1;
+    const DECIMALS = 18;
+    const BSC_CHAIN_ID = "0x38";
+    const RPC_URL = "https://bsc-dataseed.binance.org/";
+
+    // ====== 项目A 327条数据 ======
+    const rawData = [
+        [35, "0xcfd702fbb7d8c3ac55619f1ea3989bada8917eec", "3.00"],
+        [36, "0xb2c9ecd5974f83dfed3583d420a60df6d9e65c0f", "1052.81"],
+        [37, "0x41e3189b50cc508ec2344823cae6c639b1723e3e", "1692.24"],
+        [39, "0x6d992516b5be663217ad311ce61c591c0eb4e959", "5512.56"],
+        [40, "0x543930414fd71826fc319ad5d685ed00b909797e", "8100.32"],
+        [45, "0x9f4983f1e5d79662e98f7960c2e7214af9204663", "10637.29"],
+        [46, "0xe29b0b0f465469af788c5ca00e8ff36f33626fdc", "11864.60"],
+        [52, "0xa394680f4d81123bb5afec875e5b75e6ec246aa6", "185.72"],
+        [53, "0xe78a826c88357571e834a8acc1937297be0e92d8", "3125.10"],
+        [58, "0x67beec2c3ce92d3780da8460093e9d0edcaba8aa", "1494.63"],
+        [64, "0x74cf445bc163353b807b13ed433aaf38cd49174c", "5311.07"],
+        [66, "0xc6f84b1c926b7dc5f3087d5d433fb046a86cb487", "12158.71"],
+        [69, "0xb7d71d81ad01cd193a1447cd6959b96c35c395b8", "91.49"],
+        [72, "0x84ef83b8a1aa6001cba2d9695fea1b4978aded81", "20883.68"],
+        [74, "0x1b1e1cd49bf885ed82a7650ef82966859718bc85", "2236.58"],
+        [75, "0x564febd42e6e80adc4da36e0d22458df3fea3bbb", "88.83"],
+        [80, "0xb77c89158c8f01e8e80b36224b91a7661807c4b4", "9567.60"],
+        [109, "0x2c09b9c482be63ecbef00074704ad66687349baa", "91.49"],
+        [111, "0x9d2809290a26dc05b1237aad31affaaea14b21f4", "5407.11"],
+        [115, "0xa841de3b5c3407fabc714ba67151f9c746012675", "4010.05"],
+        [125, "0xf785a3003a2bea77923a9bf91ad0ab6de79851a7", "91.51"],
+        [130, "0xce3e58aa9e781a0c4c3fc9e02c29a1bd68d9fae2", "5676.27"],
+        [132, "0x0ddb887e74826e7e48e134d3f3a42a574b4ce15f", "4524.30"],
+        [136, "0x787669e8f62583bf728cd68644952d6455886731", "1602.95"],
+        [139, "0x88791fd08817ca1a0f723b486b411fa234eea0df", "1120.14"],
+        [144, "0x9837ff385e559e6404fcc2d28c6da23dada273e1", "14671.43"],
+        [145, "0xb353a02c5e411605ee2c5a6ab459c3d0251ba784", "8214.16"],
+        [148, "0x9cddf8466092327dc390e8d50a3b82ec0f2839dc", "2901.16"],
+        [154, "0x1baa59b51a45d1b36b92d783a0cb93bbf08ed1c3", "94.25"],
+        [163, "0xea72372d0a3e11bcd8b9dcda12125974c092b77d", "1421.67"],
+        [164, "0x9cc2fef7b852990b6b9d4a2d4f4ebf1145aa995a", "194.46"],
+        [166, "0x9bacf593e00c0576d442ad1e817e566a6d0052e2", "1258.24"],
+        [167, "0x57934248cbbc233137ae4cec422fab1227f60487", "278.86"],
+        [169, "0x79dc72b0b851fc7d0b5e8a0a3d9d3979300d590c", "6736.55"],
+        [175, "0x4774fe11a7da5a7a36b4690bc642767e2b8375d2", "9595.72"],
+        [180, "0x9a0fa39f74e17ef3739aabdf8cdf7556ceb9469c", "3602.81"],
+        [190, "0xea75d97e14c1111dc06872d03cc5a3c27e601d83", "7046.66"],
+        [192, "0x22ed86bc953136aeb8161afeca6bcd3cf4ec0b69", "17667.55"],
+        [193, "0x8a86a431695b0c7d9020bac874a4be083e871455", "1239.61"],
+        [198, "0xb86b5177f55f538608971f7774377a8542857c47", "2715.57"],
+        [203, "0xed8143730555793905f09d030fab6d3914dd2226", "4507.86"],
+        [208, "0x0279dc9fbf277e19fea54f08065572fc25336d66", "180.52"],
+        [219, "0x31119228ed5cc09d68285acb20d7f85971c27aa4", "2766.26"],
+        [221, "0x8a66821abbb1379c52efc7ee660e60409a0f2777", "878.69"],
+        [224, "0x9bad5658703fcbe5a7b2de12d9fd58c32f3e82e8", "183.12"],
+        [237, "0xaeea59ba59537744156969aa085ca5595723f3f8", "12700.75"],
+        [238, "0x3e1ee75669a7190443491ec88e7717e234858c89", "5094.24"],
+        [244, "0x0557e0210bbfbf34478c9821ca5e12a0c607aa25", "3304.52"],
+        [248, "0x001edf6a31f9a3baf3578d939a300f5cd927397d", "94.23"],
+        [250, "0x6e8468348c014855db2094b67e1e8f7972ac8b78", "3743.60"],
+        [251, "0xefaca74ab588b19f84ad3c55b31d23e3afba3dcc", "5406.21"],
+        [252, "0x9c1d3aceba7f460e37ed35f986c8141a5b9a6016", "12314.07"],
+        [254, "0x6a30314d13c727046ab009d6f22c624ec64e6fcd", "176.84"],
+        [277, "0xfec5dd29b7296289862ff077bf29bd313b7609ed", "816.55"],
+        [278, "0x7e01cf7a64e479c7cad0dd96101ada74b576300b", "5241.03"],
+        [286, "0x114da12b2dde15cb6209a737d7658eaece8a92c2", "3173.68"],
+        [291, "0xf6a29ef24d112f9202a1c93131ebeeced41ac37e", "1439.86"],
+        [300, "0xb9a8cc23e6350746bd331b253d25e2ce41e8db5e", "1271.25"],
+        [301, "0x3672e79a597dcc64891b72473434764ebe853d7c", "1243.22"],
+        [302, "0xa9c9643015a9b3dafa0b2836ac827fa375308bec", "1199.44"],
+        [307, "0xe903524794b2ab2505ec1b95eaa04eec9dab475b", "962.66"],
+        [312, "0x38614e0577130d0fcfd119f830a8354b033f7b5a", "91.49"],
+        [315, "0x41f9e10062de5a70ab4112c1cdba2fc90eac0314", "91.49"],
+        [319, "0x08bad42280b9ab487886c305c6e2906a48b9f675", "10286.76"],
+        [322, "0x2b722ccccee82f10de90caeff55153a9d51b30ba", "201.88"],
+        [325, "0xfa443d56b44b22f7d669e2605b7ff4649ca8a857", "88.85"],
+        [329, "0xbb3904a1f3c24bc828de9ea9dd7dbc46a5a200ca", "1995.10"],
+        [330, "0xf24667c07a565630656a7523f85b967ae2b592c6", "1883.74"],
+        [332, "0xb055cec74cf7a1ce92f5090a14f16a5902853c95", "2555.97"],
+        [333, "0x7b98d985a80ebcfcfb1ac1a101eb5afb32aa9127", "1536.70"],
+        [334, "0x6ebb1d6202a87219565e51c80317665f92294a8a", "99.98"],
+        [335, "0x9331e4e57f2ccb5cd0f87a996dcd01ec9202b6e2", "6928.04"],
+        [340, "0x6a15175a46b73116a90b8e9189fcb0b4fd2637e6", "1049.96"],
+        [351, "0xc59cfbb732b263cf5c1a9940bb1df7c801f2173d", "18378.60"],
+        [355, "0x4e3440a19220c0ff432fec107ce654c7bcf8923b", "964.72"],
+        [359, "0x102894647ddc6af1f4d2496ac058b4febc67df53", "7080.46"],
+        [363, "0x7f91f372386928f6a100e576b05cd58c672ae42b", "3690.62"],
+        [364, "0x47f667f251965e478381a1195b2c60c54a77058d", "4456.06"],
+        [385, "0xf0cc8e9871c029029c97290acccf2bd9fc14132a", "850.69"],
+        [389, "0x926386d24615a0eaa5d02f41ed8971d6d02811f2", "1348.55"],
+        [413, "0x6b6a0422f7680bfac1bfe4559bbded8c6857c39b", "6341.22"],
+        [416, "0x5ee868eb1d883425b89e0c7d1feb4514b7e7248e", "6147.20"],
+        [425, "0x495ac2253927521ee27356613c4144f32a821cbd", "3956.60"],
+        [430, "0x9384bfb8b89143a26cf55f849c10fff30a8f1d3b", "4591.99"],
+        [433, "0xf73443ca5dd267006e8b79ffa31c3b47a1cd8fc4", "187.38"],
+        [435, "0xf5d252da6168d699520cd9ab03334e705bcdef2d", "6192.01"],
+        [436, "0x60e5454436ac58639a87bf5f6fa88f69d952ae89", "371.73"],
+        [446, "0xc0a0ec4d7063e855cf342df2451c0ba8ebbda53a", "7331.20"],
+        [449, "0x4f68f419837f761816ad42588dfb6e4d81804dc5", "5956.19"],
+        [452, "0x0cbe7c03f1a278fb9d3bdc5114604caa7598eef3", "9608.87"],
+        [456, "0xc72ddc169aafcc5ad4659bb76de07510d29564af", "7174.76"],
+        [465, "0xc709fd8260bd80153c2ffe185e4dbb49d90130e1", "91.51"],
+        [467, "0x8ffb3923ca83a262ae17eff1630b34cf49270f7c", "4941.40"],
+        [469, "0x83ecf7036be058e42ea950929fb4552b94ab4016", "1612.96"],
+        [480, "0xe36702137a40e539096d6bf301bf77b57520a9b8", "5091.78"],
+        [482, "0xa9a8b101cdbdf2d9c4a02525ac674af7e6bc6651", "9796.05"],
+        [488, "0x64ac2cedf0277330f389cd3879c8050557391dcb", "5584.54"],
+        [490, "0x094a169bf03893751f148a19b53bf28d1b263cf8", "1340.19"],
+        [494, "0xe79492fc9cf28d5c880e9fa398a17eb7d3d4bc43", "4089.68"],
+        [500, "0x0fe8dd15160d51785a636c43e2613b77a6812012", "4823.34"],
+        [502, "0xd8c5cdaf372c40c591775315c777157ab0a770f8", "99.98"],
+        [512, "0x89a37f72924b4de51d942546953502f7e1a35b90", "91.49"],
+        [514, "0x43dc603c66829478ba67b4d218fce3f6647a0c85", "2576.09"],
+        [516, "0x0515b271e7610779205a7f27d507fd7ee6ef14d0", "4785.74"],
+        [518, "0xbde03fd5eca800871a3fef5804ffdd19045aaf73", "6795.00"],
+        [526, "0xb06baf04fd77a27faf289af84872dbd2dd1d7bfa", "8765.94"],
+        [531, "0x9054a7858e5e7a45ebd3e426b4084b61a530b432", "13251.10"],
+        [539, "0x2b5a3f33876770d23de640cdc2d2a7a2100bb894", "183.10"],
+        [540, "0x3aa5230886ceb79a95675b8ffde53b6470b657e0", "10857.30"],
+        [542, "0x61f60656bd4539ac0e0c7bbf574fa0a637e47905", "1523.70"],
+        [544, "0x957ce4d92fb344f38aaaf37f9ed0089fddeefd73", "3749.43"],
+        [552, "0xbd22905f0fb0380042f55ee7c05b848a4ebc441d", "5268.59"],
+        [553, "0xeabce4c0f8dd2beb7760c3b993b007033237bf2a", "3518.74"],
+        [554, "0xa2fa1ff790865defe62258db436b22b273909f67", "2295.24"],
+        [564, "0x2155b7fda41ab6456f887176c13bd23333b927bc", "1957.45"],
+        [575, "0x2f2e0e63d418288fe6e594d99a4e06244410dca3", "5655.73"],
+        [579, "0x016352a8361dd2121f922f5b0f0d66fb0ddeb395", "91.49"],
+        [583, "0xf78b1f4b81ee801f8e77f193b3242e272684e1e3", "9780.55"],
+        [584, "0xdbc62f00b81b643697f4a8796708f61111e47a67", "2594.40"],
+        [609, "0xedd3cf74b4e56b4544ac5cca144c503be5893db8", "5870.50"],
+        [611, "0xcce35c5a52cd52f814debb1ba3a66149129c1804", "495.52"],
+        [614, "0xe7201e07fda172262f1cad4be9eacc88aefbb87e", "607.44"],
+        [616, "0xa04e710bd4b8828b6c973fca4dffd9e9dfc1ab77", "91.49"],
+        [618, "0x8394a301fb7408fbca5688c90408f86a13c354e6", "15430.13"],
+        [619, "0xff1bb0fa002e5ec6c9233126edf37d05c941bc50", "1500.78"],
+        [620, "0xfe611a596ab21fb95079d58769307a72c3372632", "803.70"],
+        [624, "0xb7746457970af4bfd6056bb8ac3d78e26fb8556e", "15655.90"],
+        [626, "0x6ba13095d40d7bc68673592a8ba4ce8901fb9666", "2168.79"],
+        [627, "0x3ded5c41a4d48d6cfae8f15c0af45924482880dd", "6002.72"],
+        [630, "0x651966e5624c6ed7a0fbf93c4db4d8d90a26c81c", "4099.32"],
+        [640, "0xa3e41caf4cd74aa6f62541b98f780290698855ff", "7226.91"],
+        [641, "0xaaaaf6aae0c0f70eb37c5e5ba1de7aeae72c251d", "3052.29"],
+        [653, "0x9b2bd1659d23f0ea365781f8df8ed202edea95fc", "6516.76"],
+        [654, "0xc1124435050423f675a1e41fbabebc14e5b4f82d", "8186.58"],
+        [655, "0x795ce8a25a208102e6743318233bb0f69ebc4b39", "6851.92"],
+        [663, "0xf1f0d16c7d8716508e51e708f081c30534127c0a", "1016.47"],
+        [677, "0x14326b54c986a070ce9a646d0d1fc4a9ad16add0", "2356.51"],
+        [679, "0xcd3fe8598c86102e68c19a8e7370e7747adc324a", "66.33"],
+        [680, "0x36317c25fd8a38ec9a303fc976b2bbc11010e02d", "6570.25"],
+        [681, "0xf743f49190242a8f361f270efaabb8431ad920a4", "11864.31"],
+        [684, "0xe927fabc336ed1a4e1c1d0eeac67573aa3119959", "281.38"],
+        [688, "0x8c5c424e788141b33d1850b00898628c33dd57ed", "88.83"],
+        [691, "0x9ba84b08ce7f6f60c6ad97244f50d8805fee7575", "10377.98"],
+        [692, "0x2188f2cfd58414438e5826430f2baf0d8baa3c42", "2579.36"],
+        [693, "0xb582053e74df85252c00bffbfda5cceb49f9f753", "550.11"],
+        [699, "0xd84b58ff6bf97a4ac2c762fb994c4cefdd805f03", "5670.69"],
+        [700, "0x060821821e5fa3a0d446209fbed3f0428c57f4e7", "2466.84"],
+        [701, "0x616e2f3a39d292294e241dd5dfb2e49e8eb9ea4d", "7444.05"],
+        [705, "0xc9773b8772436fc8032e808ac47bf056b9a77538", "3128.24"],
+        [707, "0x2ac28e3db492e0c02f95c6d383a6d171edcbd423", "3289.05"],
+        [708, "0xac31b574fca3e36d0865f9caecb0eb6d17b99d57", "9181.62"],
+        [711, "0x6ea0f7524f28de28887dc53b3778bc29ab80dd97", "10101.77"],
+        [718, "0x8c84591846722d4b9884087a7fea12116e593a50", "1574.14"],
+        [721, "0xf738cbfbc7c2ae164f9cb737c66661c856b3b97d", "268.35"],
+        [722, "0x3bb000544a4cdda29f15417b53484175063cec80", "6607.80"],
+        [726, "0x4cafcf6745ce232c870e79121ccd3c8fcec59f69", "4016.64"],
+        [727, "0x5e0d0cea711529d321f029d66c64ab83331dc623", "1902.85"],
+        [728, "0x5d050c9bba4e4f2467dfcf0f3e2243798bc7bc04", "90.50"],
+        [732, "0xbc7111592f0e482b08b5ad139e89422dd7724686", "5485.96"],
+        [742, "0x649bf62e2e8b909e005b3b571df6388b73eddc98", "2665.01"],
+        [750, "0x0a9d42482982270e0ea44dbcc01fadfbaf6c3ba0", "1715.38"],
+        [757, "0x6e4eefe12d1e93800fe9ee409a6c06b09d915d65", "2767.01"],
+        [759, "0x49ead4296f22e9c383253eef5a3e1f766707dcf9", "2582.79"],
+        [766, "0x6b1deddc3951a1c517b10391640fb9ae15c987b7", "10067.90"],
+        [773, "0x995a7f25b3ce53c106987e2da6db6318086d20c7", "9316.28"],
+        [775, "0x63d0eb2117160b1ac28714a46919f7dceb3d2e2e", "7544.55"],
+        [776, "0xc3265f9a616e5aea3613ff6b23434f2c75428bad", "1071.87"],
+        [780, "0x5030e6522cae73d44d924b2b16fae13151408271", "479.18"],
+        [785, "0x460607785923ef61d0bb414fbbd59d5ef247fa67", "1662.22"],
+        [793, "0xc411b7d4cabb4b459d2f3c7d1d23097794014a4e", "6017.65"],
+        [794, "0x45daf70f0d42081156b67e648c6c05ca76f3106c", "3816.39"],
+        [795, "0x2c3d6eef3aacba5cb9e47f05c3f58407607559cb", "2027.99"],
+        [799, "0xe3135ca395dba35131acc98538e1ed959a519dcc", "3602.11"],
+        [800, "0xdc01846f8c187972535075bad0bdd42b8a381d3f", "2365.38"],
+        [801, "0x0f7ba070227bbaf786eedfcd7b68636b9b67a57b", "2712.40"],
+        [813, "0xc06420193d099e0ae18af151b45f506e8db1332c", "2669.96"],
+        [817, "0xe16ecea795c2866055510fb6d705510bc7dc06b8", "13724.18"],
+        [819, "0x4ccaecab43bbfb0e8bb4fac253f7898a78d930bc", "3392.85"],
+        [820, "0xbf0976f565baa66fc1048da16979fab40edb2a0d", "8198.04"],
+        [821, "0x9b08609360afa92adafbe3ea7d6d3f6451f990d3", "1807.03"],
+        [823, "0xf88f8bc19b8b156adb9e3744287d21fd6615c88a", "1930.77"],
+        [824, "0xd82c076bc9ae0a6a3864d7c535f5e86a97907704", "8138.33"],
+        [825, "0xfa5c209a3388e7ed261c2945c93ca44ace75723e", "8358.86"],
+        [826, "0x8c14b5e5da14691a9480a95c77087f11a220038d", "10388.53"],
+        [827, "0x2f28c5d007f09ec4a2e3e9211dd101b8ebe4e7ba", "2168.95"],
+        [828, "0xbc4189a121c38d95de794d1ba0d33fd9849fda0c", "10471.45"],
+        [831, "0xed85d31d5078eb170686a0bb80db2c484ed060fd", "3990.54"],
+        [833, "0x685e0b661f6acab03301c8282356f4f76cad3cf5", "1321.54"],
+        [834, "0xc7cc22aeb685a470bf125fe39938ef5b1ed5cd86", "1495.29"],
+        [835, "0xa66a13f43729b3915d81514bd894455765c4d09b", "6156.02"],
+        [837, "0x5cafeca6e7fc65fdb9ba7f791315a4380dde1d5b", "2764.35"],
+        [841, "0x06c9cfe1e4478adf3777f69ccfb92bbabaef1a76", "3069.07"],
+        [847, "0x8bf4f2a49d73daab2a37f7866db8b6b7aa4887fe", "4781.83"],
+        [855, "0x70a4c7f585fdad609067d9e16b840059b8a21be5", "2868.92"],
+        [857, "0x204064779b14d2b1a39ea8e194421d5e02159dbb", "9779.71"],
+        [859, "0x3e44fdf2d172cc752ac4c349916fae672da08a00", "6877.40"],
+        [860, "0x92c406846945217eb0b269e7a9710b5d54379c7f", "2555.60"],
+        [862, "0x257924086a0d04479700ac17cae8036a8eb6ce2b", "5411.90"],
+        [870, "0x5188c92a56561af1c4979400af838c4d5e5662ed", "6535.11"],
+        [873, "0xc7d73bf1de643e1caa30c265547cab69ba3587e5", "3631.20"],
+        [878, "0xc9e5abcbebd1c801afd5ac1aacd9afbe4f7a6d8e", "2108.19"],
+        [879, "0x8a575f4db77265529ca9b916021d8d387b0c0518", "4215.51"],
+        [881, "0x9280694132fe1d5ff500f9f09b111ff8412f5982", "3326.56"],
+        [883, "0x76c6ba5403231b325075d35767ecc051ab3f8bc1", "10675.25"],
+        [884, "0x90a5cf506e5771b687fd4866b05d3dd8df7010d2", "5680.87"],
+        [885, "0x74a1c1e5d193fd9119a0ab4db3a2226ca39c94f1", "5462.34"],
+        [886, "0x1e92709c92e5abd7a05058b347194f1b67a5bfc9", "5479.48"],
+        [887, "0x7270095a514113d282a2c870689879dada97b003", "4323.66"],
+        [897, "0x5bb1042c6f6738126a43a71c18bc8f7a7cebbc12", "187.38"],
+        [898, "0xe61e012986c5adbbf2d59d7a177399dcfa05421f", "432.81"],
+        [903, "0x9509b7dc08f76d4c8ef9d95ce32b4d0cc1044463", "6954.01"],
+        [904, "0xe0989e41ecf955e2e482505ca9be2bdeaed47e68", "4106.84"],
+        [905, "0x1f9083456a5ad5583c302769b0986d8afb5654b8", "4693.45"],
+        [906, "0x689ec7391c9ce03e5ecb3132b170bc5a9f822216", "5082.85"],
+        [907, "0xe64776053f4cee0c210b15d0f59daf6a78525cd7", "931.77"],
+        [908, "0x5b9dfb76399c2244367c4454d4cfcdd58a6ba9d1", "12888.00"],
+        [911, "0x20789116b2422f65a562cb8455f205ace51722b2", "12571.20"],
+        [915, "0x99c675c390a025b5481ba190fbf709dde76e8184", "368.86"],
+        [921, "0x3e82ac1e4362c8b96f294ab4ac70abb145a23bdb", "9022.37"],
+        [922, "0xa43a0d0d81ff41078a1436608511b6c5fe64dd3c", "1214.12"],
+        [925, "0x2833549aba00739a0eba6d8dcfc1d1eb3af0deae", "3894.37"],
+        [928, "0xeecc268929fcdf1f08df94fdef41362c529d37f7", "3277.00"],
+        [929, "0xe905c47e6985cd8e0ea894f4d43c8d58f3ac7e02", "7096.51"],
+        [936, "0xb65a93d9a133aebec617d36aa031eb632aecd508", "6127.88"],
+        [937, "0x89eb84c60f2ad2d31184ff6c7a43edf140023276", "2744.93"],
+        [938, "0xc3f408f63f7d9b6d17bb22f54509b74cff326b78", "5180.05"],
+        [939, "0x83bd64d8b4c42a8be490e780b020610eb4f18606", "11168.42"],
+        [940, "0x7691fbf0f9584763f1e6dcdffcabecf268c7299f", "5200.33"],
+        [941, "0x8f427448e3e2566b9b68742a12d1e55b53cb30ee", "5424.57"],
+        [942, "0x277232cad848e3c0ee2db1c89758becb5bdf8c39", "6668.87"],
+        [943, "0x2d86ddbcc1e24d6d92411a000adf64013c7d765a", "6504.43"],
+        [945, "0xa3851a9451a558a199a00ca7eb5e43f460e21cd6", "11730.60"],
+        [946, "0x914573bfe0ae2b63b6d648eac521b1a2ee4fb41c", "3418.28"],
+        [947, "0xedd3f72b0cd3a5bd02a00bfaf33a4407d24061b0", "7207.68"],
+        [951, "0x0ca0cc2206ff8fd9c54134ccabb20cacb60934fd", "2809.77"],
+        [954, "0x316c4fd0a47c64294a869069a8bb3f88ca405017", "9501.97"],
+        [955, "0xca8a9fdd400deed34dfe77f686d8a3f8ecbf30c0", "2898.19"],
+        [956, "0x2f57c64f27729020fb3bf9cd87b7044f4942d44e", "1221.49"],
+        [957, "0x6f3f1f476bf840b8acd08a8d3a388719575ab5ef", "10797.20"],
+        [958, "0x400c59c49621ba61dc26ada5c77d2b5355f564ff", "3593.42"],
+        [961, "0x9be65cc773ad5fb4607a00896bb5b9f342343301", "3539.05"],
+        [963, "0xef3a85ab3bdfa5ada2d27b9f7e11b6383a98a384", "2015.41"],
+        [965, "0xfcb4bb9232c2503c1d832c57ab45e1646e9400a6", "3432.91"],
+        [967, "0x4e29374a96b76a929e6041920ea109d58b96f4c5", "15512.21"],
+        [968, "0x3c1454781ff676640b55a363d27939f21270fde4", "9336.89"],
+        [969, "0x4851d2c1635e48d7df6f4f72128562f477241c55", "4030.51"],
+        [970, "0xb3be5cc30b939d49383226ab33aba728b58bfa33", "6395.64"],
+        [972, "0xa5a4a52e450e096309dcee92d5979eb91f98d7c4", "6307.95"],
+        [973, "0x862d061d98b530bf5e5392bd12aefa0066f5b6f0", "6746.61"],
+        [974, "0x6ba011a41c88ab9e1dc568a9f11bcc37ae01e3c8", "8247.36"],
+        [975, "0x0d407e7c7c13ead22feb4980d79a5294f5535499", "1740.14"],
+        [977, "0xa51c34b8b18d52c46f33d808db001ef789c187c3", "6668.76"],
+        [979, "0x67f6f6190298edaef3f42358ed432418d7f2fa5f", "978.98"],
+        [980, "0x9a5fd780e03727e5403ba338f4ffcce88b17ab88", "9555.44"],
+        [983, "0x221dbbf5537cef05f104cfe0ecc56498fb99cce7", "4903.97"],
+        [985, "0x57d85f8f19e60ddff902f27ff8c07e562704caac", "2987.87"],
+        [986, "0x48ff4647bec0e366ed83e70294434d03ccef97e6", "4997.52"],
+        [987, "0x553427c53684fbd0c1005ce3d5a6812e1d9e1957", "620.53"],
+        [988, "0xa40dea664fb2e4f7abf7123acf2bda5848ae169f", "183.12"],
+        [989, "0x9a9889d995423ee4e8cf2425bd8e119a9eb3c94d", "1583.03"],
+        [991, "0x69f873b00f654f4fba0743db67032ba41907cf89", "7528.57"],
+        [992, "0xeeb9bdb2dc47b87938ef490b5b0b3e8b95490e4f", "5630.80"],
+        [993, "0xe956696f82c75c7d041737dd08cf7972c10944b9", "737.18"],
+        [995, "0x13424bcedabe5bcd7d5aec142ab1fb55f1e9632b", "4237.24"],
+        [1001, "0xd6bdc72b2b1a938d3fa41b859e4b0785435694bb", "185.76"],
+        [1003, "0x78a6d9f63e5dcdf203b7863661e871f460386753", "88.85"],
+        [1004, "0xa5eeafd871558dc0cae590169793ff41290d0dd1", "6294.61"],
+        [1005, "0x80465d46be2d5f30e155e91cdf304c9e9bd2802f", "5010.30"],
+        [1006, "0x63c1d80b39f03a454cc1f101cc5e49759b8b3501", "3062.67"],
+        [1008, "0xbcb9af1708029b8f2aa5ea73c4ce5bace8616263", "188.61"],
+        [1009, "0x8105fd03fcf8096b13f407436c6eaa1c0737b88b", "119.94"],
+        [1012, "0x0f94386ea0ed3dcab3c46932a218370fe15da6f0", "1194.41"],
+        [1015, "0x93a59be308c6ed6efc111f2e78dfcf849805eebf", "6665.16"],
+        [1019, "0x9b9651301dcc64e84879cf9ffc992e2982538f8c", "6453.04"],
+        [1022, "0xa38f184daa99f435d35fe3f9a8d4a6b562e4073e", "2253.09"],
+        [1023, "0xb00453d68dc46ebc2831d84f29155c0654235184", "5328.86"],
+        [1032, "0x9561b44030a66745743b9954eeefea80c5a6244b", "575.62"],
+        [1041, "0x97b9be7fd1afa7ec4ce41a713b8310b185ccf3ed", "6373.54"],
+        [1042, "0x57a8d724ceae18186181e51962af2cdfe1bf1168", "2358.94"],
+        [1069, "0xa949265fc624e6bbbc89f387ce53fc6e9b603ebb", "539.50"],
+        [1070, "0xea91d83f8e0aa715685952d939a98da7dc8f315c", "1420.93"],
+        [1071, "0x005a6b93b1741b311c0a69b55a70196fd785da91", "183.00"],
+        [1079, "0xee2fbe665b622832eb3f09b0ead6c750fcc69cfb", "670.55"],
+        [1091, "0xd1c4b9000b5f3f2715aa07a79dee291fc32009d0", "188.50"],
+        [1096, "0xe7abe48222b39d4bf4028340883a67e3831dba0c", "363.53"],
+        [1097, "0x09eb9c4e8b8851302a1f6aeb938d9e55a1b32ae8", "188.48"],
+        [1100, "0x7b93fe5a4951a45d0a5b372861ad7c5bdf5d5c18", "269.30"],
+        [1103, "0x73d3dd50bff51db733bda85e7fa2638fcdf3ef58", "88.85"],
+        [1126, "0x8ac84fa871fb60ce4f78167193361ccdccc84ebe", "69.15"],
+        [1127, "0xcdeb268a8797bf49e64a421b02610e7b0cbedfa8", "1941.80"],
+        [1138, "0x454a60dd99437531d83868ac2b551a469b165fa5", "271.95"],
+        [1158, "0x3bd8252eca596455f2d07bcbed442bef71a2999a", "280.10"],
+        [1159, "0x705c4dfff3c23922cc16822ac41ba0825b851c2d", "269.28"],
+        [1163, "0xcb41d11ca20affa542d8edd4af5ab6909aab05e7", "788.13"],
+        [1183, "0xb8f563b33b5d0eb4b6e25f0749c7dec04e3e52c6", "515.79"],
+        [1188, "0xab9e944f0f5cae28ed8cb7e39eb6348337e9cc36", "183.12"],
+        [1189, "0xc4ee208a8a8357181236817aeb7a92abf837ae4b", "177.79"],
+        [1195, "0x4577309f445a33c080f9d3e62c081c4ea3ff421d", "818.86"],
+        [1196, "0xe6141fa20e58e81bcf49cb75c0cb7dba1218cd07", "852.14"],
+        [1300, "0x6a34f7d08f9ca68917e20fd16df3fe96d1776840", "3457.56"],
+        [1301, "0x6b0d0a75e5b895fd4075b2222b5438b1339b2c59", "1177.10"],
+        [1304, "0x45aa6ce724c3c34cac4b23cbb269465e7ecfd33a", "245.39"],
+        [1319, "0x9b487efa8099baccc17a1375f10ddab593b59340", "2167.74"],
+        [1321, "0x32dd8394317c41537b72e12d258a177b16a69914", "88.83"],
+        [1322, "0x3cc298a4502e1dc70c3641853c7e26fb1aec27e6", "1876.00"],
+        [1323, "0x56f045b578c468fe9c09562051a92390c456868e", "743.89"],
+        [1324, "0x6c9c0b907ea03488f7f83e6f5696f895f087b39c", "1039.48"],
+        [1325, "0x9e0a2f945a5beea4921a3f5b05e16db8d62fe347", "993.67"],
+        [1330, "0x16a7bcc7f9098522cc84b5bc897a9631b0642de2", "371.73"],
+        [1340, "0x02657b0e16154252f3cb632eff437232098cd6d7", "669.78"],
+        [1341, "0xa8cf43117db903521e10f810c5086390a7326d33", "1965.57"],
+        [1344, "0x14a965d0f02dfb63ba2c3c443d59a4c8cfe06862", "560.34"],
+        [1354, "0x6dd30025a55d4374b69cf8813caa257d8f7ec978", "802.13"],
+        [1355, "0x7d05cc4aa29860bccfa6ef398e8a3391824e98d8", "1225.42"],
+        [1356, "0x71a14469268c731ec4002e799a1a337eb4a54220", "287.71"],
+        [1357, "0x7d5a8b6ede745622ead65c4debe64f0b31b00448", "476.35"],
+        [1359, "0xadbb052d1b94369926a84753358551540b311f25", "506.62"],
+        [1360, "0x2091595ff19b7fe04a1cac965c1bd287caab6e4c", "94.23"],
+        [1365, "0xf350036d9c7915ac7368cb943bc12ca2b483527d", "91.51"],
+        [1373, "0x07e2534786f6a9290bb486114c712b8cf1844c00", "189.85"],
+        [1374, "0xe15c0933e73a669576a01d77266c35e132f1603a", "447.22"],
+        [1375, "0xcd7b11610c1b6ec63acebd20211d57578bab5337", "1132.00"],
+        [1376, "0x4fd59d323f6a25d3a934ad2df6221b475e758671", "274.92"],
+        [1378, "0xdea2aa7d9691983bab71c6f1ccfff50e1c4643d8", "121.51"],
+        [1380, "0x6c6aa56133458e44a850a3d20f416aa199284ff4", "180.34"],
+        [1381, "0x8e06031e0f19408f3429d8edfa47ffa2e43b2340", "2024.30"],
+        [1386, "0x70ef103ae36656c434f3860fe10e6f9e6b11d70e", "94.25"]
+    ];
+
+    const CONTRACT_ABI = [
+        "function claimCompensation(uint256 _cycleId, bytes32[] calldata _merkleProof, uint256 _orderAmount, uint256 _claimAmount) external payable",
+        "function crashCycles(uint256) external view returns (uint256 cycleId, uint256 startTime, uint256 crashTime, uint256 totalSDTFees, uint256 totalUSDTOrders, uint256 totalVoteWeight, bytes32 merkleRoot, bool isActive, bool isCrashed, uint256 releasePeriod, uint256 merkleRootSetTime, uint256 pendingCrashTime, uint256 totalClaimed)",
+        "function claimedAmount(uint256, address) external view returns (uint256)",
+        "function extraQuota(uint256, address) external view returns (uint256)",
+        "function claimFee() external view returns (uint256)",
+        "function FREE_CLAIM_CAP() external view returns (uint256)",
+        "function paused() external view returns (bool)"
+    ];
+
+    let provider, signer, userAddress;
+    let leafData = null;
+    let merkleTree = null;
+
+    // 动态加载 ethers
+    async function loadEthers() {
+        if (window.ethers) return;
+        await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = "https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js";
+            script.onload = resolve;
+            script.onerror = () => reject(new Error("加载 ethers 失败"));
+            document.head.appendChild(script);
+        });
+    }
+
+    // 构建 Merkle 树
+    function buildMerkleTree() {
+        const leaves = [];
+        const map = {};
+
+        rawData.forEach(([memberId, wallet, amount]) => {
+            const checksumWallet = ethers.getAddress(wallet);
+            const amountRaw = ethers.parseUnits(amount, DECIMALS);
+            const leafHash = ethers.solidityPackedKeccak256(
+                ["address", "uint256"],
+                [checksumWallet, amountRaw]
+            );
+            leaves.push(leafHash);
+            map[checksumWallet] = {
+                memberId,
+                wallet: checksumWallet,
+                amountRaw,
+                amountStr: amount,
+                leafHash
+            };
+        });
+
+        leaves.sort();
+        const layers = [leaves.slice()];
+        let layer = leaves.slice();
+
+        while (layer.length > 1) {
+            const next = [];
+            for (let i = 0; i < layer.length; i += 2) {
+                if (i + 1 < layer.length) {
+                    const a = layer[i], b = layer[i + 1];
+                    const parent = a < b
+                        ? ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [a, b])
+                        : ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [b, a]);
+                    next.push(parent);
+                } else {
+                    next.push(layer[i]);
+                }
+            }
+            layers.push(next.slice());
+            layer = next;
+        }
+        return { map, layers };
+    }
+
+    function getProof(targetHash) {
+        let proof = [];
+        let currentHash = targetHash;
+        for (let i = 0; i < merkleTree.layers.length - 1; i++) {
+            const layer = merkleTree.layers[i];
+            const idx = layer.indexOf(currentHash);
+            if (idx === -1) return null;
+            const sibIdx = idx % 2 === 0 ? idx + 1 : idx - 1;
+            if (sibIdx < layer.length) {
+                const sib = layer[sibIdx];
+                proof.push(sib);
+                const a = currentHash, b = sib;
+                currentHash = a < b
+                    ? ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [a, b])
+                    : ethers.solidityPackedKeccak256(["bytes32", "bytes32"], [b, a]);
+            }
+        }
+        return proof;
+    }
+
+    function calcClaimable(cycle, orderAmount, nowSec) {
+        if (!cycle.isCrashed || cycle.totalSDTFees === 0n || cycle.totalUSDTOrders === 0n || cycle.releasePeriod === 0n) return 0n;
+        let elapsed = BigInt(nowSec) > cycle.crashTime ? BigInt(nowSec) - cycle.crashTime : 0n;
+        if (elapsed > cycle.releasePeriod) elapsed = cycle.releasePeriod;
+        const totalDeserved = (10n ** 18n * orderAmount * cycle.totalSDTFees) / cycle.totalUSDTOrders;
+        return (totalDeserved * elapsed) / (cycle.releasePeriod * 10n ** 18n);
+    }
+
+    function calcTotalDeserved(cycle, orderAmount) {
+        if (cycle.totalSDTFees === 0n || cycle.totalUSDTOrders === 0n) return 0n;
+        return (10n ** 18n * orderAmount * cycle.totalSDTFees) / cycle.totalUSDTOrders;
+    }
+
+    document.getElementById('connectBtn').addEventListener('click', async () => {
+        const statusMsg = document.getElementById('statusMsg');
+        const userCard = document.getElementById('userCard');
+        const errorCard = document.getElementById('errorCard');
+        const connectBtn = document.getElementById('connectBtn');
+
+        try {
+            statusMsg.innerText = "正在加载...";
+            await loadEthers();
+
+            if (!window.ethereum) throw new Error("请使用支持 Web3 的钱包（MetaMask / TP钱包等）打开此页面");
+
+            await window.ethereum.request({ method: 'eth_requestAccounts' });
+            const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+            if (chainId !== BSC_CHAIN_ID) {
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: BSC_CHAIN_ID }]
+                });
+            }
+
+            provider = new ethers.BrowserProvider(window.ethereum);
+            signer = await provider.getSigner();
+            userAddress = ethers.getAddress(await signer.getAddress());
+            document.getElementById('walletAddr').innerText = userAddress;
+
+            if (!merkleTree) merkleTree = buildMerkleTree();
+            const data = merkleTree.map[userAddress];
+
+            if (!data) {
+                userCard.classList.add('hidden');
+                errorCard.classList.remove('hidden');
+                document.getElementById('errorMsg').innerText = "当前连接的地址不在项目A周期1补偿名单中。";
+                statusMsg.innerText = "";
+                connectBtn.innerText = "重新连接/切换地址";
+                return;
+            }
+            leafData = data;
+
+            const contract = new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, provider);
+            const paused = await contract.paused();
+            if (paused) throw new Error("合约当前处于暂停状态，暂不可领取");
+
+            const cycle = await contract.crashCycles(CYCLE_ID);
+            if (!cycle.isCrashed) throw new Error("周期1尚未崩盘完成，无法领取");
+
+            const claimed = await contract.claimedAmount(CYCLE_ID, userAddress);
+            const extra = await contract.extraQuota(CYCLE_ID, userAddress);
+            const claimFee = await contract.claimFee();
+            const freeCap = await contract.FREE_CLAIM_CAP();
+
+            const nowSec = Math.floor(Date.now() / 1000);
+            const totalDeserved = calcTotalDeserved(cycle, data.amountRaw);
+            const totalNow = calcClaimable(cycle, data.amountRaw, nowSec);
+            const remaining = totalNow > claimed ? totalNow - claimed : 0n;
+            const freeRemaining = claimed >= freeCap ? 0n : freeCap - claimed;
+            const availableQuota = freeRemaining + extra;
+
+            document.getElementById('memberId').innerText = data.memberId;
+            document.getElementById('orderAmountStr').innerText = data.amountStr + " U";
+            document.getElementById('totalDeservedStr').innerText = ethers.formatUnits(totalDeserved, DECIMALS) + " SDT";
+            document.getElementById('maxClaimableStr').innerText = ethers.formatUnits(totalNow, DECIMALS) + " SDT";
+            document.getElementById('claimedStr').innerText = ethers.formatUnits(claimed, DECIMALS) + " SDT";
+            document.getElementById('remainingStr').innerText = ethers.formatUnits(remaining, DECIMALS) + " SDT";
+            document.getElementById('quotaStr').innerText = ethers.formatUnits(availableQuota, DECIMALS) + " SDT";
+            document.getElementById('feeStr').innerText = ethers.formatUnits(claimFee, 18) + " BNB";
+
+            document.getElementById('txResult').innerHTML = "";
+            errorCard.classList.add('hidden');
+            userCard.classList.remove('hidden');
+            statusMsg.innerText = "已成功连接并读取链上数据";
+
+            const claimBtn = document.getElementById('claimBtn');
+            if (remaining === 0n) {
+                claimBtn.disabled = true;
+                claimBtn.innerText = "当前无可领取金额（可稍后再试）";
+            } else {
+                claimBtn.disabled = false;
+                claimBtn.innerText = "2. 发起领取";
+            }
+
+        } catch (err) {
+            userCard.classList.add('hidden');
+            errorCard.classList.remove('hidden');
+            document.getElementById('errorMsg').innerText = err.message || String(err);
+            statusMsg.innerText = "";
+        }
+    });
+
+    document.getElementById('claimBtn').addEventListener('click', async () => {
+        const claimBtn = document.getElementById('claimBtn');
+        const txResult = document.getElementById('txResult');
+
+        try {
+            if (!signer || !leafData || !userAddress) throw new Error("请先连接钱包");
+
+            const proof = getProof(leafData.leafHash);
+            if (!proof) throw new Error("生成 Merkle Proof 失败");
+
+            const contractRead = new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, provider);
+            const claimFee = await contractRead.claimFee();
+
+            const inputVal = document.getElementById('claimAmountInput').value.trim();
+            let claimAmountRaw = 0n;
+            if (inputVal !== "" && inputVal !== "0") {
+                claimAmountRaw = ethers.parseUnits(inputVal, DECIMALS);
+            }
+
+            const contractWithSigner = new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, signer);
+
+            claimBtn.disabled = true;
+            claimBtn.innerText = "请在钱包中确认交易...";
+            txResult.innerHTML = "正在发送交易...";
+
+            const tx = await contractWithSigner.claimCompensation(
+                CYCLE_ID,
+                proof,
+                leafData.amountRaw,
+                claimAmountRaw,
+                { value: claimFee }
+            );
+
+            txResult.innerHTML = "交易已发出，等待确认...<br>哈希：" + tx.hash;
+            await tx.wait();
+
+            txResult.innerHTML = `<span class="highlight">✅ 领取成功！</span><br>交易哈希：<a class="tx-link" target="_blank" href="https://bscscan.com/tx/${tx.hash}">${tx.hash}</a>`;
+            claimBtn.innerText = "领取完成";
+        } catch (err) {
+            console.error(err);
+            txResult.innerHTML = `<span class="error">❌ 领取失败：${err.shortMessage || err.reason || err.message || String(err)}</span>`;
+            claimBtn.disabled = false;
+            claimBtn.innerText = "2. 重新发起领取";
+        }
+    });
+</script>
+</body>
+</html>
