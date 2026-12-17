@@ -1211,10 +1211,10 @@
   function updateTopPill() {
     if (!chainCycle) return;
     if (chainCycle.isCrashed) {
-      $("topPillText").textContent = "周期1 已崩盘 · 可领取";
+      $("topPillText").textContent = "周期1 已重启 · 可领取";
       $("topDot").className = "dot";
     } else {
-      $("topPillText").textContent = "周期1 未崩盘";
+      $("topPillText").textContent = "周期1 未重启";
       $("topDot").className = "dot warn";
     }
   }
