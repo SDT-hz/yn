@@ -8,13 +8,11 @@
   :root {
     --bg: #070b12;
     --card: rgba(18, 27, 42, 0.78);
-    --card-strong: rgba(15, 23, 37, 0.94);
     --line: rgba(148, 163, 184, 0.18);
     --line-strong: rgba(148, 163, 184, 0.3);
     --text: #e6edf7;
     --muted: #94a3b8;
     --muted-2: #64748b;
-    --brand: #38bdf8;
     --teal: #2dd4bf;
     --gold: #fbbf24;
     --green: #22c55e;
@@ -59,7 +57,6 @@
     z-index: 1;
   }
 
-  /* 顶栏 */
   .topbar {
     display: flex;
     align-items: center;
@@ -86,7 +83,6 @@
   .brand-name {
     font-size: 14px;
     font-weight: 750;
-    letter-spacing: .01em;
     white-space: nowrap;
   }
   .brand-sub {
@@ -115,7 +111,6 @@
   .dot.warn { background: var(--orange); box-shadow: 0 0 10px rgba(251,146,60,.75); }
   .dot.red { background: var(--red); box-shadow: 0 0 10px rgba(248,113,113,.75); }
 
-  /* 通用卡片 */
   .card {
     border: 1px solid var(--line);
     background: var(--card);
@@ -125,7 +120,6 @@
     overflow: hidden;
   }
 
-  /* 首页落地视图 */
   .landing {
     padding: 34px 28px 30px;
     text-align: center;
@@ -192,7 +186,6 @@
     font-family: var(--mono);
   }
 
-  /* 按钮 */
   .btn {
     appearance: none;
     border: 1px solid transparent;
@@ -239,7 +232,6 @@
     color: var(--muted-2);
   }
 
-  /* 非名单状态 / 错误 */
   .status-card {
     padding: 28px 22px;
     text-align: center;
@@ -255,10 +247,7 @@
     color: #fca5a5;
     font-size: 20px;
   }
-  .status-card h2 {
-    margin: 0 0 8px;
-    font-size: 17px;
-  }
+  .status-card h2 { margin: 0 0 8px; font-size: 17px; }
   .status-card p {
     margin: 0 0 18px;
     font-size: 13px;
@@ -266,7 +255,6 @@
     word-break: break-all;
   }
 
-  /* 已连接领取视图 */
   .claim-card { padding: 22px; }
   .account-row {
     display: flex;
@@ -295,15 +283,8 @@
     border: 1px solid var(--line);
   }
 
-  .hero-claim {
-    text-align: center;
-    padding: 6px 0 18px;
-  }
-  .hero-claim .label {
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
+  .hero-claim { text-align: center; padding: 6px 0 18px; }
+  .hero-claim .label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
   .hero-claim .amount {
     font-size: clamp(30px, 7vw, 44px);
     font-weight: 850;
@@ -318,11 +299,7 @@
     font-weight: 650;
     margin-left: 4px;
   }
-  .hero-claim .subline {
-    margin-top: 8px;
-    font-size: 12px;
-    color: var(--muted);
-  }
+  .hero-claim .subline { margin-top: 8px; font-size: 12px; color: var(--muted); }
 
   .mini-stats {
     display: grid;
@@ -371,16 +348,9 @@
   }
 
   .claim-form { margin-top: 18px; }
-  .claim-form label {
-    display: block;
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 7px;
-  }
-  .claim-input-row {
-    display: flex;
-    gap: 8px;
-  }
+  .claim-form label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+  .claim-input-row { display: flex; gap: 8px; }
+
   input[type="text"] {
     width: 100%;
     border: 1px solid var(--line-strong);
@@ -400,12 +370,7 @@
   }
 
   .claim-btn-wrap { margin-top: 14px; }
-  .fee-hint {
-    text-align: center;
-    margin-top: 9px;
-    font-size: 11px;
-    color: var(--muted-2);
-  }
+  .fee-hint { text-align: center; margin-top: 9px; font-size: 11px; color: var(--muted-2); }
 
   .notice {
     margin-top: 14px;
@@ -451,19 +416,10 @@
     font-weight: 650;
   }
   details summary::-webkit-details-marker { display: none; }
-  details summary::after {
-    content: "+";
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1;
-  }
+  details summary::after { content: "+"; color: var(--muted); font-size: 16px; line-height: 1; }
   details[open] summary::after { content: "−"; }
 
-  .detail-list {
-    margin-top: 12px;
-    display: grid;
-    gap: 8px;
-  }
+  .detail-list { margin-top: 12px; display: grid; gap: 8px; }
   .detail-row {
     display: flex;
     justify-content: space-between;
@@ -517,7 +473,6 @@
     text-underline-offset: 3px;
   }
   .text-link:hover { color: #7dd3fc; }
-
   a { color: #7dd3fc; text-decoration: none; }
   a:hover { text-decoration: underline; }
 
@@ -555,7 +510,6 @@
 <body>
 <div class="wrap">
 
-  <!-- 顶栏：只保留极简品牌和状态 -->
   <div class="topbar">
     <div class="brand">
       <div class="brand-mark">
@@ -575,7 +529,7 @@
     </div>
   </div>
 
-  <!-- 1. 未连接 / 首页落地视图：极简，只展示说明与连接按钮 -->
+  <!-- 未连接首页 -->
   <section id="landingView" class="card landing">
     <div class="badge">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -585,7 +539,7 @@
     </div>
     <h1>项目A 周期1 · <span>永久开源静态一键领取</span></h1>
     <p>
-      该通道采用 <strong>GitHub 永久开源静态页面</strong> 实现。当 DApp 因各种原因关闭服务后，该页面解决了部分玩家动手能力不足无法在合约领取的弊端。
+      该通道采用 <strong>GitHub 永久开源静态页面实现</strong>。当 DApp 因各种原因关闭服务后，该页面解决了部分玩家动手能力不足无法在合约领取的弊端。
       将合约的各项数值抓取后，在该永久页面实现<strong>一键领取</strong>。
     </p>
 
@@ -597,7 +551,7 @@
     </div>
 
     <button class="btn connect-btn" id="connectBtn">连接钱包 · 查询并领取</button>
-    <div class="landing-note">仅读取公开链上数据，所有签名均由你的钱包完成。</div>
+    <div class="landing-note" id="landingHint">仅读取公开链上数据，所有签名均由你的钱包完成。</div>
 
     <div style="margin-top:18px;">
       <button class="text-link" id="toggleQuickLookup">不连钱包？仅查询名单资格</button>
@@ -611,7 +565,7 @@
     </div>
   </section>
 
-  <!-- 2. 已连接但不在名单 -->
+  <!-- 不在名单 -->
   <section id="notInListView" class="card status-card hidden">
     <div class="status-icon">!</div>
     <h2>当前地址不在补偿名单中</h2>
@@ -619,7 +573,7 @@
     <button class="btn btn-ghost" id="switchWalletBtn">切换钱包地址</button>
   </section>
 
-  <!-- 3. 已连接且命中名单：聚焦领取 -->
+  <!-- 领取视图 -->
   <section id="claimView" class="card claim-card hidden">
     <div class="account-row">
       <div class="wallet-badge">
@@ -701,7 +655,6 @@
 <div class="toast" id="toast">已复制</div>
 
 <script>
-  // ===== 配置 =====
   const CONTRACT_ADDR = "0x56f2B47Ab0F694dA753711343dFDFFD409f302BC";
   const CYCLE_ID = 1;
   const DECIMALS = 18;
@@ -710,14 +663,15 @@
   const EXPECTED_ROOT = "0x4340f9472b868e55d2035e5e747c0881465866dfc36640b75298ca10d01db81c";
   const MIN_CLAIM_AMOUNT = 1000000000n;
 
+  // 优先使用你确认可用的 RPC
   const RPC_LIST = [
+    "https://bsc-rpc.publicnode.com",
+    "https://rpc.ankr.com/bsc",
     "https://bsc-dataseed.binance.org/",
     "https://bsc-dataseed1.ninicoin.io/",
-    "https://bsc-dataseed1.defibit.io/",
-    "https://rpc.ankr.com/bsc"
+    "https://bsc-dataseed1.defibit.io/"
   ];
 
-  // ===== 327 条名单数据 =====
   const rawData = [
     [35,"0xcfd702fbb7d8c3ac55619f1ea3989bada8917eec","3.00"],
     [36,"0xb2c9ecd5974f83dfed3583d420a60df6d9e65c0f","1052.81"],
@@ -1114,6 +1068,16 @@
     });
   }
 
+  function withTimeout(promise, ms, label) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error((label || "RPC") + " timeout")), ms);
+      Promise.resolve(promise).then(
+        (v) => { clearTimeout(timer); resolve(v); },
+        (e) => { clearTimeout(timer); reject(e); }
+      );
+    });
+  }
+
   function buildMerkle() {
     const leaves = [];
     const byWallet = {};
@@ -1181,35 +1145,72 @@
     return proof;
   }
 
+  // 优先尝试可用的公共 RPC，带超时，不无限卡住
   async function createReadProvider() {
     for (const url of RPC_LIST) {
       try {
-        const p = new ethers.JsonRpcProvider(url, BSC_CHAIN_ID_NUM, { staticNetwork: true });
-        await p.getBlockNumber();
+        const p = new ethers.JsonRpcProvider(url, BSC_CHAIN_ID_NUM, {
+          staticNetwork: true,
+          batchMaxCount: 1
+        });
+        await withTimeout(p.getBlockNumber(), 4500, url);
         return p;
       } catch (e) {
-        console.warn("RPC failed:", url, e?.message);
+        console.warn("RPC failed:", url, e?.message || e);
       }
     }
-    throw new Error("公共 BSC RPC 连接失败");
+    throw new Error("RPC_UNREACHABLE");
+  }
+
+  // 统一读取入口：优先已缓存 readProvider -> 钱包 provider -> 重新创建公共 RPC
+  async function execRead(fn) {
+    let lastErr = null;
+
+    if (readProvider) {
+      try {
+        return await fn(new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, readProvider));
+      } catch (e) { lastErr = e; }
+    }
+
+    if (browserProvider) {
+      try {
+        return await fn(new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, browserProvider));
+      } catch (e) { lastErr = e; }
+    }
+
+    try {
+      readProvider = await createReadProvider();
+      return await fn(new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, readProvider));
+    } catch (e) {
+      lastErr = e;
+    }
+
+    throw lastErr || new Error("无法读取链上数据");
   }
 
   async function loadChainData() {
     await ensureEthers();
-    if (!readProvider) readProvider = await createReadProvider();
-    const contract = new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, readProvider);
-    const [cycle, fee, freeCap, paused] = await Promise.all([
-      contract.crashCycles(CYCLE_ID),
-      contract.claimFee(),
-      contract.FREE_CLAIM_CAP(),
-      contract.paused()
-    ]);
-    chainCycle = cycle;
-    chainClaimFee = fee;
-    chainFreeCap = freeCap;
-    chainPaused = paused;
+    const data = await execRead(async (contract) => {
+      const [cycle, fee, freeCap, paused] = await Promise.all([
+        contract.crashCycles(CYCLE_ID),
+        contract.claimFee(),
+        contract.FREE_CLAIM_CAP(),
+        contract.paused()
+      ]);
+      return { cycle, fee, freeCap, paused };
+    });
 
-    if (cycle.isCrashed) {
+    chainCycle = data.cycle;
+    chainClaimFee = data.fee;
+    chainFreeCap = data.freeCap;
+    chainPaused = data.paused;
+
+    updateTopPill();
+  }
+
+  function updateTopPill() {
+    if (!chainCycle) return;
+    if (chainCycle.isCrashed) {
       $("topPillText").textContent = "周期1 已崩盘 · 可领取";
       $("topDot").className = "dot";
     } else {
@@ -1218,9 +1219,10 @@
     }
   }
 
-  function calcTotalDeservedScaled(cycle, orderAmountRaw) {
+  // 与合约一致的释放计算
+  function calcTotalDeservedWei(cycle, orderAmountRaw) {
     if (cycle.totalSDTFees === 0n || cycle.totalUSDTOrders === 0n) return 0n;
-    return (10n ** 18n * orderAmountRaw * cycle.totalSDTFees) / cycle.totalUSDTOrders;
+    return (orderAmountRaw * cycle.totalSDTFees) / cycle.totalUSDTOrders;
   }
 
   function calcClaimableRaw(cycle, orderAmountRaw, nowSec) {
@@ -1228,8 +1230,8 @@
     const now = BigInt(nowSec);
     let elapsed = now > cycle.crashTime ? now - cycle.crashTime : 0n;
     if (elapsed > cycle.releasePeriod) elapsed = cycle.releasePeriod;
-    const totalDeservedScaled = calcTotalDeservedScaled(cycle, orderAmountRaw);
-    return (totalDeservedScaled * elapsed) / (cycle.releasePeriod * 10n ** 18n);
+    const totalWei = calcTotalDeservedWei(cycle, orderAmountRaw);
+    return (totalWei * elapsed) / cycle.releasePeriod;
   }
 
   function showView(view) {
@@ -1238,7 +1240,6 @@
     $("claimView").classList.toggle("hidden", view !== "claim");
   }
 
-  // 快速查名单（不连钱包）
   function quickLookup(query) {
     if (!merkle) merkle = buildMerkle();
     const q = query.trim();
@@ -1256,11 +1257,19 @@
     try {
       await ensureEthers();
       if (!window.ethereum) {
-        alert("未检测到浏览器钱包，请使用 MetaMask / TokenPocket 等钱包内置浏览器打开");
+        $("landingHint").textContent = "未检测到钱包，请使用 MetaMask / TokenPocket 等钱包浏览器打开。";
         return;
       }
+
+      $("connectBtn").disabled = true;
+      $("connectBtn").textContent = "连接中...";
+
       const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-      if (!accounts || !accounts.length) return;
+      if (!accounts || !accounts.length) {
+        $("connectBtn").disabled = false;
+        $("connectBtn").textContent = "连接钱包 · 查询并领取";
+        return;
+      }
 
       const chainId = await window.ethereum.request({ method: "eth_chainId" });
       if (chainId !== BSC_CHAIN_ID_HEX) {
@@ -1277,11 +1286,13 @@
                 chainId: BSC_CHAIN_ID_HEX,
                 chainName: "BNB Smart Chain",
                 nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
-                rpcUrls: ["https://bsc-dataseed.binance.org/"],
+                rpcUrls: ["https://bsc-rpc.publicnode.com"],
                 blockExplorerUrls: ["https://bscscan.com/"]
               }]
             });
-          } else throw switchErr;
+          } else {
+            throw switchErr;
+          }
         }
       }
 
@@ -1290,45 +1301,73 @@
       connectedAddress = ethers.getAddress(await signer.getAddress());
 
       if (!merkle) merkle = buildMerkle();
-      if (!chainCycle) await loadChainData();
 
       const info = merkle.byWallet[connectedAddress.toLowerCase()];
       if (!info) {
         $("notInListAddress").textContent = connectedAddress;
         showView("notInList");
-        return;
+      } else {
+        selectedLeaf = info;
+        selectedProof = getProofByLeaf(info.leafHash);
+        showView("claim");
+        await refreshClaimState();
       }
-
-      selectedLeaf = info;
-      selectedProof = getProofByLeaf(info.leafHash);
-      showView("claim");
-      await refreshClaimState();
     } catch (err) {
       console.error(err);
-      alert("连接失败：" + (err.shortMessage || err.message || String(err)));
+      // 只提示钱包连接本身的问题，不因公共 RPC 失败阻断连接
+      $("landingHint").textContent = "连接失败：" + (err?.shortMessage || err?.message || String(err));
+    } finally {
+      const btn = $("connectBtn");
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "连接钱包 · 查询并领取";
+      }
     }
   }
 
   async function refreshClaimState() {
     if (!connectedAddress || !selectedLeaf) return;
-    if (!chainCycle) await loadChainData();
 
-    const contract = new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, readProvider);
-    const [claimed, extra] = await Promise.all([
-      contract.claimedAmount(CYCLE_ID, connectedAddress),
-      contract.extraQuota(CYCLE_ID, connectedAddress)
-    ]);
-    selectedClaimed = claimed;
-    selectedExtra = extra;
-    updateClaimUI();
+    try {
+      // 如果之前未加载到周期数据，这里再读一次，失败也不会弹窗打断
+      if (!chainCycle) {
+        $("claimableSubline").textContent = "正在通过钱包节点读取链上数据...";
+        await loadChainData();
+      }
+
+      const extraData = await execRead(async (contract) => {
+        const [claimed, extra] = await Promise.all([
+          contract.claimedAmount(CYCLE_ID, connectedAddress),
+          contract.extraQuota(CYCLE_ID, connectedAddress)
+        ]);
+        return { claimed, extra };
+      });
+
+      selectedClaimed = extraData.claimed;
+      selectedExtra = extraData.extra;
+      updateClaimUI();
+    } catch (err) {
+      console.error(err);
+      $("claimableSubline").textContent = "链上数据读取失败，请点击“刷新”重试";
+    }
   }
 
   function updateClaimUI() {
-    if (!selectedLeaf || !chainCycle) return;
+    if (!selectedLeaf) return;
+
+    if (!chainCycle) {
+      $("walletAddrText").textContent = connectedAddress.slice(0, 6) + "..." + connectedAddress.slice(-4);
+      $("memberTag").textContent = "会员ID " + selectedLeaf.memberId;
+      $("orderAmountText").textContent = selectedLeaf.amountStr + " U";
+      $("claimBtn").disabled = true;
+      $("claimBtn").textContent = "读取链上状态中...";
+      return;
+    }
+
     const c = chainCycle;
     const nowSec = Math.floor(Date.now() / 1000);
 
-    const totalDeservedScaled = calcTotalDeservedScaled(c, selectedLeaf.amountRaw);
+    const totalDeservedWei = calcTotalDeservedWei(c, selectedLeaf.amountRaw);
     const totalNowRaw = calcClaimableRaw(c, selectedLeaf.amountRaw, nowSec);
     remainingRaw = totalNowRaw > selectedClaimed ? totalNowRaw - selectedClaimed : 0n;
 
@@ -1341,7 +1380,7 @@
     $("remainingAmount").textContent = Number(ethers.formatUnits(remainingRaw, DECIMALS)).toLocaleString("en-US", { maximumFractionDigits: 4 });
     $("orderAmountText").textContent = selectedLeaf.amountStr + " U";
     $("claimedText").textContent = ethers.formatUnits(selectedClaimed, DECIMALS) + " SDT";
-    $("totalDeservedText").textContent = ethers.formatUnits(totalDeservedScaled, DECIMALS) + " SDT";
+    $("totalDeservedText").textContent = ethers.formatUnits(totalDeservedWei, DECIMALS) + " SDT";
 
     const relPct = c.releasePeriod > 0n
       ? Math.min(100, Math.max(0, Number(((BigInt(nowSec) - c.crashTime) * 10000n) / c.releasePeriod) / 100))
@@ -1387,6 +1426,7 @@
     try {
       if (!signer || !connectedAddress || !selectedLeaf || !selectedProof) return;
       if (!chainCycle) await loadChainData();
+
       if (!chainCycle.isCrashed || chainPaused) {
         showTx("当前周期状态不可领取", "error");
         return;
@@ -1419,7 +1459,7 @@
         selectedProof,
         selectedLeaf.amountRaw,
         claimAmountRaw,
-        { value: chainClaimFee }
+        { value: chainClaimFee || ethers.parseEther("0.005") }
       );
 
       showTx(`交易已广播，等待确认...<br><a target="_blank" rel="noopener" href="https://bscscan.com/tx/${tx.hash}">${tx.hash}</a>`, "warn");
@@ -1439,16 +1479,17 @@
     $("connectBtn").addEventListener("click", connectWallet);
     $("switchWalletBtn").addEventListener("click", connectWallet);
     $("switchWalletBtn2").addEventListener("click", connectWallet);
+
     $("refreshBtn").addEventListener("click", async () => {
       await loadChainData();
       await refreshClaimState();
       toast("已刷新");
     });
+
     $("claimBtn").addEventListener("click", doClaim);
 
     $("toggleQuickLookup").addEventListener("click", () => {
-      const box = $("quickLookupBox");
-      box.classList.toggle("hidden");
+      $("quickLookupBox").classList.toggle("hidden");
     });
 
     $("quickLookupBtn").addEventListener("click", () => {
@@ -1511,14 +1552,10 @@
       $("contractLink").href = `https://bscscan.com/address/${CONTRACT_ADDR}`;
       bind();
 
-      // 后台静默抓取链上数据，但不渲染复杂面板
-      try {
-        await loadChainData();
-      } catch (e) {
-        console.warn("后台链上数据加载失败，连接后会重试", e);
-        $("topPillText").textContent = "BNB Chain";
-        $("topDot").className = "dot warn";
-      }
+      // 后台静默尝试读取链上状态；即使失败也不影响首页展示和连接钱包
+      loadChainData().catch((e) => {
+        console.warn("后台链上预读取失败，连接钱包后将自动切换节点重试", e);
+      });
     } catch (e) {
       console.error(e);
     }
