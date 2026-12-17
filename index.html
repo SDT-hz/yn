@@ -3,25 +3,23 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title> 游戏竞技 · 去中心化资产备用领取通道</title>
+<title>项目A 周期1 · 去中心化资产备用领取通道</title>
 <style>
   :root {
     --bg: #070b12;
-    --bg-soft: #0d1420;
     --card: rgba(18, 27, 42, 0.78);
     --card-strong: rgba(15, 23, 37, 0.94);
     --line: rgba(148, 163, 184, 0.18);
-    --line-strong: rgba(148, 163, 184, 0.32);
+    --line-strong: rgba(148, 163, 184, 0.3);
     --text: #e6edf7;
     --muted: #94a3b8;
     --muted-2: #64748b;
     --brand: #38bdf8;
-    --brand-2: #2dd4bf;
+    --teal: #2dd4bf;
     --gold: #fbbf24;
     --green: #22c55e;
     --red: #f87171;
     --orange: #fb923c;
-    --radius: 18px;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     --sans: Inter, "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
   }
@@ -32,9 +30,9 @@
     font-family: var(--sans);
     color: var(--text);
     background:
-      radial-gradient(1100px 520px at 12% -8%, rgba(56, 189, 248, 0.16), transparent 60%),
-      radial-gradient(900px 480px at 88% 0%, rgba(45, 212, 191, 0.10), transparent 55%),
-      radial-gradient(700px 420px at 50% 110%, rgba(251, 191, 36, 0.06), transparent 60%),
+      radial-gradient(900px 460px at 15% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+      radial-gradient(800px 420px at 88% 0%, rgba(45, 212, 191, 0.09), transparent 55%),
+      radial-gradient(600px 380px at 50% 110%, rgba(251, 191, 36, 0.05), transparent 60%),
       var(--bg);
     min-height: 100vh;
     line-height: 1.55;
@@ -47,380 +45,309 @@
     inset: 0;
     pointer-events: none;
     background-image:
-      linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+      linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
     background-size: 42px 42px;
-    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent 85%);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent 85%);
   }
 
   .wrap {
-    width: min(1160px, calc(100% - 28px));
+    width: min(680px, calc(100% - 28px));
     margin: 0 auto;
-    padding: 26px 0 64px;
+    padding: 22px 0 56px;
     position: relative;
     z-index: 1;
   }
 
-  /* ===== Header ===== */
+  /* 顶栏 */
   .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
+    gap: 12px;
+    margin-bottom: 20px;
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    min-width: 0;
   }
   .brand-mark {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, rgba(56,189,248,.22), rgba(45,212,191,.12));
-    border: 1px solid rgba(56,189,248,.35);
-    box-shadow: 0 0 30px rgba(56,189,248,.15);
+    background: linear-gradient(135deg, rgba(56,189,248,.2), rgba(45,212,191,.1));
+    border: 1px solid rgba(56,189,248,.32);
+    flex-shrink: 0;
   }
-  .brand-title {
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: .02em;
+  .brand-name {
+    font-size: 14px;
+    font-weight: 750;
+    letter-spacing: .01em;
+    white-space: nowrap;
   }
   .brand-sub {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--muted);
-    margin-top: 2px;
-  }
-  .top-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    white-space: nowrap;
   }
 
   .pill {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 7px 11px;
+    padding: 6px 10px;
     border-radius: 999px;
     border: 1px solid var(--line);
     background: rgba(15, 23, 42, 0.65);
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11px;
     white-space: nowrap;
   }
   .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
+    width: 7px; height: 7px; border-radius: 50%;
     background: var(--green);
-    box-shadow: 0 0 12px rgba(34,197,94,.8);
+    box-shadow: 0 0 10px rgba(34,197,94,.75);
   }
-  .dot.warn { background: var(--orange); box-shadow: 0 0 12px rgba(251,146,60,.8); }
-  .dot.red { background: var(--red); box-shadow: 0 0 12px rgba(248,113,113,.8); }
+  .dot.warn { background: var(--orange); box-shadow: 0 0 10px rgba(251,146,60,.75); }
+  .dot.red { background: var(--red); box-shadow: 0 0 10px rgba(248,113,113,.75); }
 
-  /* ===== Hero ===== */
-  .hero {
+  /* 通用卡片 */
+  .card {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 22px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.32);
+    overflow: hidden;
+  }
+
+  /* 首页落地视图 */
+  .landing {
+    padding: 34px 28px 30px;
+    text-align: center;
     position: relative;
     overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 24px;
-    padding: 28px 28px 24px;
-    background:
-      linear-gradient(135deg, rgba(17, 27, 45, 0.92), rgba(10, 17, 30, 0.86)),
-      radial-gradient(600px 240px at 85% 15%, rgba(56,189,248,.14), transparent 60%);
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
-    margin-bottom: 18px;
   }
-  .hero::after {
+  .landing::after {
     content: "";
     position: absolute;
-    width: 360px;
-    height: 360px;
+    width: 300px; height: 300px;
     border-radius: 50%;
-    right: -150px;
-    top: -190px;
+    right: -120px; top: -140px;
     background: radial-gradient(circle, rgba(56,189,248,.16), transparent 65%);
     pointer-events: none;
   }
-  .hero-badge {
+  .badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     padding: 6px 12px;
     border-radius: 999px;
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.32);
+    background: rgba(56, 189, 248, 0.11);
+    border: 1px solid rgba(56, 189, 248, 0.3);
     color: #bae6fd;
     font-size: 12px;
-    font-weight: 600;
-    letter-spacing: .04em;
-    margin-bottom: 14px;
+    font-weight: 650;
+    margin-bottom: 16px;
   }
-  .hero h1 {
-    margin: 0 0 10px;
-    font-size: clamp(23px, 3.2vw, 34px);
-    line-height: 1.22;
+  .landing h1 {
+    margin: 0 0 12px;
+    font-size: clamp(22px, 4vw, 30px);
+    line-height: 1.25;
     letter-spacing: -0.02em;
   }
-  .hero h1 span {
+  .landing h1 span {
     background: linear-gradient(90deg, #7dd3fc, #5eead4);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  .hero-desc {
-    margin: 0;
-    color: #cbd5e1;
+  .landing p {
+    margin: 0 auto 22px;
+    max-width: 560px;
     font-size: 14px;
-    max-width: 920px;
-  }
-  .hero-desc strong { color: #fff; }
-  .hero-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 18px;
-  }
-  .tag {
-    font-size: 12px;
     color: #cbd5e1;
-    padding: 6px 10px;
+    line-height: 1.75;
+  }
+  .landing p strong { color: #fff; font-weight: 700; }
+
+  .landing-meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .meta-chip {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 5px 9px;
     border-radius: 8px;
     border: 1px solid var(--line);
-    background: rgba(15, 23, 42, 0.55);
-  }
-  .tag b { color: #fff; font-weight: 600; }
-
-  /* ===== Overview cards ===== */
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-  .stat {
-    border: 1px solid var(--line);
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 16px 16px 14px;
-    backdrop-filter: blur(10px);
-    min-width: 0;
-  }
-  .stat-label {
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .stat-value {
-    font-size: clamp(19px, 2.4vw, 26px);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-    word-break: break-word;
-  }
-  .stat-value small {
-    font-size: 12px;
-    color: var(--muted);
-    font-weight: 600;
-    margin-left: 4px;
-  }
-  .stat-foot {
-    margin-top: 7px;
-    font-size: 11px;
-    color: var(--muted-2);
-  }
-  .accent-blue { color: #7dd3fc; }
-  .accent-teal { color: #5eead4; }
-  .accent-gold { color: #fde68a; }
-  .accent-green { color: #86efac; }
-
-  /* ===== Main grid ===== */
-  .grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
-    gap: 16px;
-    align-items: start;
+    background: rgba(15, 23, 42, 0.5);
+    font-family: var(--mono);
   }
 
-  .panel {
-    border: 1px solid var(--line);
-    background: var(--card);
-    border-radius: 22px;
-    overflow: hidden;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
-  }
-  .panel-head {
-    padding: 18px 20px 14px;
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .panel-title {
-    font-size: 15px;
-    font-weight: 750;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .panel-sub {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 3px;
-  }
-  .panel-body { padding: 18px 20px 20px; }
-
-  /* ===== Buttons ===== */
+  /* 按钮 */
   .btn {
     appearance: none;
     border: 1px solid transparent;
-    border-radius: 12px;
-    padding: 11px 16px;
+    border-radius: 13px;
+    padding: 13px 20px;
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 750;
     cursor: pointer;
-    transition: transform .12s ease, background .2s ease, border-color .2s ease, opacity .2s ease;
+    transition: transform .12s ease, opacity .2s ease, background .2s ease, border-color .2s ease;
     color: #05111c;
     background: linear-gradient(135deg, #7dd3fc, #5eead4);
-    box-shadow: 0 8px 24px rgba(45, 212, 191, 0.18);
-    white-space: nowrap;
+    box-shadow: 0 10px 26px rgba(45, 212, 191, 0.18);
   }
   .btn:hover:not(:disabled) { transform: translateY(-1px); }
   .btn:active:not(:disabled) { transform: translateY(0); }
-  .btn:disabled { opacity: .48; cursor: not-allowed; box-shadow: none; }
-
-  .btn-ghost {
-    color: var(--text);
-    background: rgba(15, 23, 42, 0.72);
-    border-color: var(--line-strong);
-    box-shadow: none;
-  }
-  .btn-ghost:hover:not(:disabled) { border-color: rgba(125, 211, 252, 0.55); background: rgba(30, 41, 59, 0.75); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 
   .btn-gold {
     color: #1f1300;
     background: linear-gradient(135deg, #fde68a, #fbbf24);
-    box-shadow: 0 8px 24px rgba(251, 191, 36, 0.18);
+    box-shadow: 0 10px 26px rgba(251, 191, 36, 0.18);
   }
+  .btn-ghost {
+    color: var(--text);
+    background: rgba(15, 23, 42, 0.7);
+    border-color: var(--line-strong);
+    box-shadow: none;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: rgba(125, 211, 252, 0.5);
+    background: rgba(30, 41, 59, 0.78);
+  }
+  .btn-block { width: 100%; }
   .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
 
-  /* ===== Form ===== */
-  .field { margin-top: 14px; }
-  .field label {
-    display: block;
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 7px;
+  .connect-btn {
+    min-width: 220px;
+    padding: 14px 26px;
+    font-size: 15px;
   }
-  .input-row {
-    display: flex;
-    gap: 8px;
-  }
-  input[type="text"] {
-    width: 100%;
-    border: 1px solid var(--line-strong);
-    background: rgba(7, 11, 18, 0.7);
-    color: var(--text);
-    border-radius: 12px;
-    padding: 11px 12px;
-    font-size: 14px;
-    font-family: var(--mono);
-    outline: none;
-    transition: border-color .2s, box-shadow .2s;
-    min-width: 0;
-  }
-  input[type="text"]:focus {
-    border-color: rgba(56, 189, 248, 0.7);
-    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
-  }
-  .hint { font-size: 11px; color: var(--muted-2); margin-top: 7px; }
-
-  /* ===== Alert boxes ===== */
-  .notice {
-    border: 1px solid var(--line);
-    background: rgba(15, 23, 42, 0.55);
-    border-radius: 14px;
-    padding: 12px 14px;
-    font-size: 13px;
-    color: #cbd5e1;
+  .landing-note {
     margin-top: 14px;
+    font-size: 11px;
+    color: var(--muted-2);
   }
-  .notice.error {
-    border-color: rgba(248, 113, 113, 0.45);
-    background: rgba(127, 29, 29, 0.22);
-    color: #fecaca;
-  }
-  .notice.success {
-    border-color: rgba(34, 197, 94, 0.45);
-    background: rgba(20, 83, 45, 0.22);
-    color: #bbf7d0;
-  }
-  .notice.warn {
-    border-color: rgba(251, 146, 60, 0.45);
-    background: rgba(124, 45, 18, 0.22);
-    color: #fed7aa;
-  }
-  .hidden { display: none !important; }
 
-  /* ===== Account / claim ===== */
-  .account-strip {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    padding: 12px 14px;
-    border-radius: 14px;
-    border: 1px solid var(--line);
-    background: rgba(7, 11, 18, 0.45);
+  /* 非名单状态 / 错误 */
+  .status-card {
+    padding: 28px 22px;
+    text-align: center;
   }
-  .wallet-text {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: #bae6fd;
+  .status-icon {
+    width: 48px; height: 48px;
+    margin: 0 auto 14px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px solid rgba(248, 113, 113, 0.32);
+    color: #fca5a5;
+    font-size: 20px;
+  }
+  .status-card h2 {
+    margin: 0 0 8px;
+    font-size: 17px;
+  }
+  .status-card p {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: var(--muted);
     word-break: break-all;
   }
 
-  .kv-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* 已连接领取视图 */
+  .claim-card { padding: 22px; }
+  .account-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     gap: 10px;
-    margin-top: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
   }
-  .kv {
+  .wallet-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #bae6fd;
+  }
+  .user-tag {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.65);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 12px 13px;
+  }
+
+  .hero-claim {
+    text-align: center;
+    padding: 6px 0 18px;
+  }
+  .hero-claim .label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .hero-claim .amount {
+    font-size: clamp(30px, 7vw, 44px);
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: #5eead4;
+    line-height: 1.1;
+  }
+  .hero-claim .amount small {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 650;
+    margin-left: 4px;
+  }
+  .hero-claim .subline {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .mini-stat {
+    border: 1px solid var(--line);
     background: rgba(15, 23, 42, 0.45);
+    border-radius: 12px;
+    padding: 10px 11px;
     min-width: 0;
   }
-  .kv .k { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
-  .kv .v {
-    font-size: 15px;
+  .mini-stat .k { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .mini-stat .v {
+    font-size: 13px;
     font-weight: 750;
     font-variant-numeric: tabular-nums;
     word-break: break-word;
   }
-  .kv.big .v { font-size: 18px; }
-  .v.teal { color: #5eead4; }
-  .v.green { color: #86efac; }
-  .v.gold { color: #fde68a; }
-  .v.muted { color: var(--muted); }
+  .mini-stat .v.gold { color: #fde68a; }
+  .mini-stat .v.blue { color: #7dd3fc; }
 
-  .progress-wrap { margin-top: 14px; }
+  .progress-wrap { margin-top: 16px; }
   .progress-top {
     display: flex;
     justify-content: space-between;
@@ -429,7 +356,7 @@
     margin-bottom: 6px;
   }
   .progress {
-    height: 8px;
+    height: 7px;
     border-radius: 999px;
     background: rgba(148, 163, 184, 0.16);
     overflow: hidden;
@@ -440,50 +367,88 @@
     width: 0%;
     border-radius: inherit;
     background: linear-gradient(90deg, #38bdf8, #2dd4bf);
-    transition: width .5s ease;
+    transition: width .45s ease;
   }
 
-  .claim-actions {
+  .claim-form { margin-top: 18px; }
+  .claim-form label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  .claim-input-row {
     display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-top: 16px;
+    gap: 8px;
   }
-  .claim-actions .btn { flex: 1 1 200px; }
-
-  /* ===== Details / code ===== */
-  .code-box {
-    margin-top: 10px;
-    padding: 12px;
-    border: 1px solid var(--line);
+  input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    background: rgba(7, 11, 18, 0.7);
+    color: var(--text);
     border-radius: 12px;
-    background: rgba(3, 7, 13, 0.72);
+    padding: 12px;
+    font-size: 14px;
     font-family: var(--mono);
-    font-size: 11.5px;
+    outline: none;
+    min-width: 0;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input[type="text"]:focus {
+    border-color: rgba(56, 189, 248, 0.68);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+  }
+
+  .claim-btn-wrap { margin-top: 14px; }
+  .fee-hint {
+    text-align: center;
+    margin-top: 9px;
+    font-size: 11px;
+    color: var(--muted-2);
+  }
+
+  .notice {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(15, 23, 42, 0.55);
+    font-size: 12.5px;
     color: #cbd5e1;
     word-break: break-all;
-    line-height: 1.65;
-    max-height: 150px;
-    overflow: auto;
   }
+  .notice.success {
+    border-color: rgba(34, 197, 94, 0.42);
+    background: rgba(20, 83, 45, 0.2);
+    color: #bbf7d0;
+  }
+  .notice.error {
+    border-color: rgba(248, 113, 113, 0.42);
+    background: rgba(127, 29, 29, 0.2);
+    color: #fecaca;
+  }
+  .notice.warn {
+    border-color: rgba(251, 146, 60, 0.42);
+    background: rgba(124, 45, 18, 0.2);
+    color: #fed7aa;
+  }
+
   details {
+    margin-top: 16px;
     border: 1px solid var(--line);
-    border-radius: 14px;
-    background: rgba(15, 23, 42, 0.38);
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.35);
     padding: 12px 14px;
-    margin-top: 12px;
   }
   details summary {
     cursor: pointer;
-    font-size: 13px;
-    font-weight: 650;
-    color: #cbd5e1;
     list-style: none;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    align-items: center;
+    font-size: 12.5px;
+    color: #cbd5e1;
+    font-weight: 650;
   }
   details summary::-webkit-details-marker { display: none; }
   details summary::after {
@@ -494,41 +459,81 @@
   }
   details[open] summary::after { content: "−"; }
 
-  .list {
-    display: grid;
-    gap: 10px;
+  .detail-list {
     margin-top: 12px;
+    display: grid;
+    gap: 8px;
   }
-  .list-item {
+  .detail-row {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
-    font-size: 12.5px;
+    font-size: 12px;
+    padding-bottom: 7px;
+    border-bottom: 1px dashed rgba(148,163,184,.14);
   }
-  .list-item:last-child { border-bottom: none; padding-bottom: 0; }
-  .list-item .l { color: var(--muted); }
-  .list-item .r { font-family: var(--mono); color: #e2e8f0; text-align: right; word-break: break-all; }
+  .detail-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .detail-row .l { color: var(--muted); }
+  .detail-row .r {
+    font-family: var(--mono);
+    color: #e2e8f0;
+    text-align: right;
+    word-break: break-all;
+  }
 
-  .faq-item { padding: 11px 0; border-bottom: 1px dashed rgba(148,163,184,.14); font-size: 12.5px; color: #cbd5e1; }
-  .faq-item:last-child { border-bottom: none; }
-  .faq-item b { color: #fff; display: block; margin-bottom: 4px; }
+  .code-box {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(3, 7, 13, 0.72);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #cbd5e1;
+    word-break: break-all;
+    line-height: 1.6;
+    max-height: 130px;
+    overflow: auto;
+  }
+
+  .footer-links {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    font-size: 11px;
+    color: var(--muted-2);
+  }
+  .text-link {
+    color: var(--muted);
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 11px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .text-link:hover { color: #7dd3fc; }
 
   a { color: #7dd3fc; text-decoration: none; }
   a:hover { text-decoration: underline; }
 
+  .hidden { display: none !important; }
+
   .toast {
     position: fixed;
     left: 50%;
-    bottom: 26px;
-    transform: translateX(-50%) translateY(16px);
+    bottom: 24px;
+    transform: translateX(-50%) translateY(14px);
     background: rgba(15, 23, 42, 0.96);
     border: 1px solid rgba(56, 189, 248, 0.4);
     color: #e0f2fe;
-    padding: 10px 14px;
+    padding: 9px 14px;
     border-radius: 999px;
-    font-size: 12.5px;
+    font-size: 12px;
     opacity: 0;
     pointer-events: none;
     transition: opacity .2s, transform .2s;
@@ -537,298 +542,174 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  @media (max-width: 960px) {
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 560px) {
-    .wrap { width: min(100% - 18px, 1160px); padding-top: 14px; }
-    .hero { padding: 20px 16px; border-radius: 18px; }
-    .panel-head, .panel-body { padding-left: 15px; padding-right: 15px; }
-    .stats { gap: 9px; }
-    .stat { padding: 13px; border-radius: 14px; }
-    .kv-grid { grid-template-columns: 1fr; }
-    .topbar { align-items: flex-start; }
+  @media (max-width: 520px) {
+    .wrap { width: min(100% - 18px, 680px); padding-top: 14px; }
+    .landing { padding: 26px 18px 24px; border-radius: 18px; }
+    .claim-card { padding: 16px; border-radius: 18px; }
+    .mini-stats { grid-template-columns: 1fr; }
+    .brand-sub { display: none; }
+    .connect-btn { width: 100%; min-width: 0; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- 顶栏 -->
+  <!-- 顶栏：只保留极简品牌和状态 -->
   <div class="topbar">
     <div class="brand">
       <div class="brand-mark">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 2.5L20 6.8V12c0 5-3.4 8.3-8 9.5C7.4 20.3 4 17 4 12V6.8L12 2.5Z" stroke="#7dd3fc" stroke-width="1.6"/>
           <path d="M8.4 12.1L10.9 14.6L15.7 9.8" stroke="#5eead4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
       <div>
-        <div class="brand-title"> 游戏竞技 补偿合约</div>
-        <div class="brand-sub">去中心化静态备用通道 · 本地生成 Merkle Proof</div>
+        <div class="brand-name">项目A · 周期1 备用领取</div>
+        <div class="brand-sub">去中心化静态开源页面</div>
       </div>
     </div>
-
-    <div class="top-actions">
-      <div class="pill"><span class="dot" id="chainDot"></span><span id="chainPillText">BNB Chain</span></div>
-      <div class="pill"><span class="dot" id="cycleDot"></span><span id="cyclePillText">读取周期状态...</span></div>
-      <button class="btn btn-ghost" id="headerConnectBtn">连接钱包</button>
+    <div class="pill" id="topPill">
+      <span class="dot warn" id="topDot"></span>
+      <span id="topPillText">BNB Chain</span>
     </div>
   </div>
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="hero-badge">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <!-- 1. 未连接 / 首页落地视图：极简，只展示说明与连接按钮 -->
+  <section id="landingView" class="card landing">
+    <div class="badge">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M12 3L20 7V12C20 16.7 16.7 20.2 12 21.5C7.3 20.2 4 16.7 4 12V7L12 3Z" stroke="currentColor" stroke-width="1.8"/>
       </svg>
       去中心化资产备用领取通道
     </div>
-    <h1> 游戏竞技 · <span>永久开源静态一键领取</span></h1>
-    <p class="hero-desc">
-      该通道采用 <strong>GitHub 永久开源静态页面</strong> 实现。当 DApp 因各种原因关闭服务后，该页面解决了在合约直接领取时操作复杂的弊端。
+    <h1>项目A 周期1 · <span>永久开源静态一键领取</span></h1>
+    <p>
+      该通道采用 <strong>GitHub 永久开源静态页面</strong> 实现。当 DApp 因各种原因关闭服务后，该页面解决了部分玩家动手能力不足无法在合约领取的弊端。
       将合约的各项数值抓取后，在该永久页面实现<strong>一键领取</strong>。
     </p>
-    <div class="hero-tags">
-      <div class="tag">合约：<b id="heroContractShort">0x56f2...02BC</b></div>
-      <div class="tag">结算代币：<b>SDT (BEP-20)</b></div>
-      <div class="tag">名单叶子：<b>327</b></div>
-      <div class="tag">释放周期：<b>1000 天线性</b></div>
+
+    <div class="landing-meta">
+      <span class="meta-chip">合约 0x56f2...02BC</span>
+      <span class="meta-chip">BNB Chain</span>
+      <span class="meta-chip">327 名单</span>
+      <span class="meta-chip">1000 天线性释放</span>
+    </div>
+
+    <button class="btn connect-btn" id="connectBtn">连接钱包 · 查询并领取</button>
+    <div class="landing-note">仅读取公开链上数据，所有签名均由你的钱包完成。</div>
+
+    <div style="margin-top:18px;">
+      <button class="text-link" id="toggleQuickLookup">不连钱包？仅查询名单资格</button>
+    </div>
+    <div id="quickLookupBox" class="hidden" style="margin-top:12px;text-align:left;">
+      <div class="claim-input-row">
+        <input type="text" id="quickLookupInput" placeholder="输入钱包地址或会员ID，例如 35" autocomplete="off" />
+        <button class="btn btn-ghost btn-sm" id="quickLookupBtn" style="flex:0 0 auto;">查询</button>
+      </div>
+      <div id="quickLookupResult"></div>
     </div>
   </section>
 
-  <!-- 数据概览 -->
-  <section class="stats">
-    <div class="stat">
-      <div class="stat-label"><span>补偿池总量</span><span class="accent-teal">SDT</span></div>
-      <div class="stat-value accent-teal" id="statPool">-- <small>SDT</small></div>
-      <div class="stat-foot" id="statPoolRaw">链上 totalSDTFees</div>
+  <!-- 2. 已连接但不在名单 -->
+  <section id="notInListView" class="card status-card hidden">
+    <div class="status-icon">!</div>
+    <h2>当前地址不在补偿名单中</h2>
+    <p id="notInListAddress">-</p>
+    <button class="btn btn-ghost" id="switchWalletBtn">切换钱包地址</button>
+  </section>
+
+  <!-- 3. 已连接且命中名单：聚焦领取 -->
+  <section id="claimView" class="card claim-card hidden">
+    <div class="account-row">
+      <div class="wallet-badge">
+        <span class="dot"></span>
+        <span id="walletAddrText">-</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <span class="user-tag" id="memberTag">会员ID -</span>
+        <button class="btn btn-ghost btn-sm" id="refreshBtn">刷新</button>
+      </div>
     </div>
-    <div class="stat">
-      <div class="stat-label"><span>周期订单总额</span><span class="accent-blue">USDT</span></div>
-      <div class="stat-value accent-blue" id="statOrders">-- <small>U</small></div>
-      <div class="stat-foot">合约 totalUSDTOrders</div>
+
+    <div class="hero-claim">
+      <div class="label">当前剩余可领</div>
+      <div class="amount"><span id="remainingAmount">--</span><small>SDT</small></div>
+      <div class="subline" id="claimableSubline">正在读取链上数据...</div>
     </div>
-    <div class="stat">
-      <div class="stat-label"><span>已领取总量</span><span class="accent-green">SDT</span></div>
-      <div class="stat-value accent-green" id="statClaimed">-- <small>SDT</small></div>
-      <div class="stat-foot" id="statClaimedPct">周期累计领取进度</div>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span>周期线性释放进度</span>
+        <span id="releasePctText">--%</span>
+      </div>
+      <div class="progress"><i id="releaseProgress"></i></div>
     </div>
-    <div class="stat">
-      <div class="stat-label"><span>当前单次手续费</span><span class="accent-gold">BNB</span></div>
-      <div class="stat-value accent-gold" id="statFee">-- <small>BNB</small></div>
-      <div class="stat-foot">claimCompensation 需附带</div>
+
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <div class="k">订单金额</div>
+        <div class="v blue" id="orderAmountText">-</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">已领取</div>
+        <div class="v" id="claimedText">-</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">1000天理论总额</div>
+        <div class="v gold" id="totalDeservedText">-</div>
+      </div>
+    </div>
+
+    <div class="claim-form">
+      <label>领取金额（SDT）。填 0 表示一次领取当前全部剩余可领</label>
+      <div class="claim-input-row">
+        <input type="text" id="claimAmountInput" value="0" inputmode="decimal" autocomplete="off" />
+        <button class="btn btn-ghost btn-sm" id="fillMaxBtn" style="flex:0 0 auto;">最大</button>
+      </div>
+    </div>
+
+    <div class="claim-btn-wrap">
+      <button class="btn btn-gold btn-block" id="claimBtn">🚀 一键领取补偿</button>
+      <div class="fee-hint" id="feeHint">手续费读取中...</div>
+    </div>
+
+    <div id="txStatus" class="notice hidden"></div>
+
+    <details>
+      <summary>查看 Proof、额度与合约参数</summary>
+      <div class="detail-list">
+        <div class="detail-row"><span class="l">当前累计可领</span><span class="r" id="maxClaimableText">-</span></div>
+        <div class="detail-row"><span class="l">可用额度（免费+额外）</span><span class="r" id="quotaText">-</span></div>
+        <div class="detail-row"><span class="l">_orderAmount 原始值</span><span class="r" id="orderAmountRawText">-</span></div>
+        <div class="detail-row"><span class="l">叶子哈希</span><span class="r" id="leafHashText">-</span></div>
+        <div class="detail-row"><span class="l">Merkle Root</span><span class="r" id="rootText">-</span></div>
+        <div class="detail-row"><span class="l">周期状态</span><span class="r" id="cycleStateText">-</span></div>
+      </div>
+      <div class="code-box" id="proofBox">-</div>
+      <button class="btn btn-ghost btn-sm" id="copyProofBtn" style="margin-top:10px;">复制 Proof</button>
+    </details>
+
+    <div class="footer-links">
+      <span>合约：<a target="_blank" rel="noopener" id="contractLink">0x56f2...02BC</a></span>
+      <button class="text-link" id="switchWalletBtn2">切换钱包</button>
     </div>
   </section>
 
-  <!-- 主体两栏 -->
-  <section class="grid">
-    <!-- 左：查询 + 领取 -->
-    <div class="panel">
-      <div class="panel-head">
-        <div>
-          <div class="panel-title">💳 资格查询与一键领取</div>
-          <div class="panel-sub">连接钱包，自动匹配 327 条补偿名单并生成链上可验证 Proof</div>
-        </div>
-        <button class="btn btn-ghost btn-sm" id="refreshChainBtn">刷新链上数据</button>
-      </div>
-      <div class="panel-body">
-
-        <!-- 连接状态 -->
-        <div class="account-strip">
-          <div>
-            <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">当前钱包</div>
-            <div class="wallet-text" id="walletDisplay">尚未连接</div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn" id="connectBtn">连接钱包 / 切换地址</button>
-          </div>
-        </div>
-
-        <div id="globalStatus" class="notice hidden"></div>
-
-        <!-- 未连接时的只读资格查询 -->
-        <div id="lookupBox">
-          <div class="field">
-            <label>不连接钱包也可先查名单（钱包地址或会员ID）</label>
-            <div class="input-row">
-              <input type="text" id="lookupInput" placeholder="例如：0xcfd702fb... 或 35" autocomplete="off" />
-              <button class="btn btn-ghost" id="lookupBtn" style="flex:0 0 auto;">查询资格</button>
-            </div>
-            <div class="hint">仅本地读取内置名单，不会发起任何交易，也不会连接钱包。</div>
-          </div>
-          <div id="lookupResult"></div>
-        </div>
-
-        <!-- 已连接且命中名单 -->
-        <div id="claimBox" class="hidden">
-          <div class="kv-grid">
-            <div class="kv">
-              <div class="k">会员ID</div>
-              <div class="v" id="uMemberId">-</div>
-            </div>
-            <div class="kv">
-              <div class="k">订单金额</div>
-              <div class="v" id="uOrderAmount">-</div>
-            </div>
-            <div class="kv">
-              <div class="k">1000天理论总补偿</div>
-              <div class="v gold" id="uTotalDeserved">-</div>
-            </div>
-            <div class="kv">
-              <div class="k">当前累计可领</div>
-              <div class="v teal" id="uMaxClaimable">-</div>
-            </div>
-            <div class="kv">
-              <div class="k">已领取</div>
-              <div class="v" id="uClaimed">-</div>
-            </div>
-            <div class="kv big">
-              <div class="k">本次剩余可领</div>
-              <div class="v green" id="uRemaining">-</div>
-            </div>
-            <div class="kv">
-              <div class="k">可用额度（免费+额外）</div>
-              <div class="v" id="uQuota">-</div>
-            </div>
-            <div class="kv">
-              <div class="k">领取手续费</div>
-              <div class="v gold" id="uFee">-</div>
-            </div>
-          </div>
-
-          <div class="progress-wrap">
-            <div class="progress-top">
-              <span>周期线性释放进度</span>
-              <span id="releasePctText">--%</span>
-            </div>
-            <div class="progress"><i id="releaseProgress"></i></div>
-          </div>
-
-          <div class="field">
-            <label>领取金额（SDT）。默认填 0 = 一次领取当前全部剩余可领</label>
-            <div class="input-row">
-              <input type="text" id="claimAmountInput" value="0" inputmode="decimal" autocomplete="off" />
-              <button class="btn btn-ghost" id="fillMaxBtn" style="flex:0 0 auto;">填入最大可领</button>
-            </div>
-            <div class="hint">若链上剩余额度不足或超出可用额度，合约会拒绝本次调用。</div>
-          </div>
-
-          <div class="claim-actions">
-            <button class="btn btn-gold" id="claimBtn">🚀 一键领取补偿</button>
-          </div>
-
-          <div id="txStatus" class="notice hidden"></div>
-
-          <details>
-            <summary>查看我的 Merkle Proof 与链上参数</summary>
-            <div class="list">
-              <div class="list-item"><span class="l">叶子哈希</span><span class="r" id="uLeafHash">-</span></div>
-              <div class="list-item"><span class="l">_orderAmount 原始值</span><span class="r" id="uOrderAmountRaw">-</span></div>
-            </div>
-            <div class="code-box" id="uProofBox">-</div>
-            <button class="btn btn-ghost btn-sm" id="copyProofBtn" style="margin-top:10px;">复制 Proof 数组</button>
-          </details>
-        </div>
-
-        <!-- 已连接但不在名单 -->
-        <div id="notInListBox" class="notice error hidden">
-          当前连接的钱包地址不在项目A周期1的 327 条补偿名单中，无法生成有效 Proof。
-        </div>
-
-      </div>
-    </div>
-
-    <!-- 右：合约状态 / 验证 -->
-    <div style="display:grid;gap:16px;">
-
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <div class="panel-title">📡 合约状态快照</div>
-            <div class="panel-sub">实时从 BNB Chain 读取周期1数据</div>
-          </div>
-          <span class="pill" id="rpcStatusPill"><span class="dot warn" id="rpcDot"></span><span id="rpcText">RPC 读取中...</span></span>
-        </div>
-        <div class="panel-body">
-          <div class="list">
-            <div class="list-item"><span class="l">补偿合约</span><span class="r"><a id="contractLink" target="_blank" rel="noopener">0x56f2B47A...409f302BC</a></span></div>
-            <div class="list-item"><span class="l">周期 ID</span><span class="r">1</span></div>
-            <div class="list-item"><span class="l">isActive / isCrashed</span><span class="r" id="rActiveCrashed">-</span></div>
-            <div class="list-item"><span class="l">crashTime</span><span class="r" id="rCrashTime">-</span></div>
-            <div class="list-item"><span class="l">releasePeriod</span><span class="r" id="rReleasePeriod">-</span></div>
-            <div class="list-item"><span class="l">totalClaimed</span><span class="r" id="rTotalClaimed">-</span></div>
-          </div>
-
-          <details>
-            <summary>查看 Merkle Root（上链值）</summary>
-            <div class="code-box" id="rootBox">0x4340f9472b868e55d2035e5e747c0881465866dfc36640b75298ca10d01db81c</div>
-            <button class="btn btn-ghost btn-sm" id="copyRootBtn" style="margin-top:10px;">复制 Root</button>
-          </details>
-
-          <details>
-            <summary>查看领取合约调用参数说明</summary>
-            <div class="list">
-              <div class="list-item"><span class="l">函数</span><span class="r">claimCompensation</span></div>
-              <div class="list-item"><span class="l">_cycleId</span><span class="r">1</span></div>
-              <div class="list-item"><span class="l">_orderAmount</span><span class="r">你的订单金额 × 10^18</span></div>
-              <div class="list-item"><span class="l">_claimAmount</span><span class="r">0 表示自动取最大可领</span></div>
-              <div class="list-item"><span class="l">msg.value</span><span class="r" id="callFeeHint">0.005 BNB</span></div>
-            </div>
-          </details>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <div class="panel-title">🛡️ 备用通道说明</div>
-            <div class="panel-sub">为什么这个页面可以在 DApp 关闭后继续领取</div>
-          </div>
-        </div>
-        <div class="panel-body">
-          <div class="faq-item">
-            <b>1. 完全静态，无后端依赖</b>
-            页面内直接内置 327 条周期1名单，Merkle Proof 在浏览器本地生成，不依赖任何 API。
-          </div>
-          <div class="faq-item">
-            <b>2. 合约上链即永久有效</b>
-            只要 BNB Chain 和补偿合约仍在，领取函数即可被调用；本页面只是帮你构造交易。
-          </div>
-          <div class="faq-item">
-            <b>3. 私钥永不离开钱包</b>
-            所有签名由 MetaMask / TP 等钱包完成，页面只读取公开链上状态。
-          </div>
-          <div class="faq-item">
-            <b>4. 线性释放说明</b>
-            周期1按 1000 天线性释放，刚崩盘后每秒释放一小部分，可领取金额会随时间增加。
-          </div>
-          <div class="faq-item">
-            <b>5. 手续费</b>
-            每次领取需附带当前 claimFee（默认 0.005 BNB），另需少量 BNB 作为 Gas。
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
 </div>
 
 <div class="toast" id="toast">已复制</div>
 
 <script>
-  // ===================== 配置 =====================
+  // ===== 配置 =====
   const CONTRACT_ADDR = "0x56f2B47Ab0F694dA753711343dFDFFD409f302BC";
   const CYCLE_ID = 1;
   const DECIMALS = 18;
   const BSC_CHAIN_ID_HEX = "0x38";
   const BSC_CHAIN_ID_NUM = 56;
-  const SDT_TOKEN_ADDR = "0x6D48233405f7eB7248db76285C4E0e296969a5F1";
   const EXPECTED_ROOT = "0x4340f9472b868e55d2035e5e747c0881465866dfc36640b75298ca10d01db81c";
-  const MIN_CLAIM_AMOUNT = 1000000000n; // 与合约 MIN_CLAIM_AMOUNT 一致
+  const MIN_CLAIM_AMOUNT = 1000000000n;
 
-  // 公共 RPC 备用列表
   const RPC_LIST = [
     "https://bsc-dataseed.binance.org/",
     "https://bsc-dataseed1.ninicoin.io/",
@@ -836,7 +717,7 @@
     "https://rpc.ankr.com/bsc"
   ];
 
-  // ===================== 项目A 327条数据 =====================
+  // ===== 327 条名单数据 =====
   const rawData = [
     [35,"0xcfd702fbb7d8c3ac55619f1ea3989bada8917eec","3.00"],
     [36,"0xb2c9ecd5974f83dfed3583d420a60df6d9e65c0f","1052.81"],
@@ -1174,26 +1055,27 @@
     "function extraQuota(uint256, address) external view returns (uint256)",
     "function claimFee() external view returns (uint256)",
     "function FREE_CLAIM_CAP() external view returns (uint256)",
-    "function paused() external view returns (bool)",
-    "function MIN_CLAIM_AMOUNT() external view returns (uint256)"
+    "function paused() external view returns (bool)"
   ];
 
-  // ===================== 全局状态 =====================
   let ethersReady = false;
   let readProvider = null;
   let browserProvider = null;
   let signer = null;
   let connectedAddress = null;
   let merkle = null;
+
   let chainCycle = null;
   let chainClaimFee = 0n;
   let chainFreeCap = 0n;
   let chainPaused = false;
-  let chainTotalClaimed = 0n;
+
   let selectedLeaf = null;
   let selectedProof = null;
   let selectedClaimed = 0n;
   let selectedExtra = 0n;
+  let maxCanClaimNow = 0n;
+  let remainingRaw = 0n;
 
   const $ = (id) => document.getElementById(id);
 
@@ -1220,7 +1102,6 @@
     }
   }
 
-  // ===================== Ethers 加载 =====================
   async function ensureEthers() {
     if (ethersReady && window.ethers) return;
     if (window.ethers) { ethersReady = true; return; }
@@ -1233,7 +1114,6 @@
     });
   }
 
-  // ===================== 本地 Merkle 树 =====================
   function buildMerkle() {
     const leaves = [];
     const byWallet = {};
@@ -1249,7 +1129,6 @@
       const info = {
         memberId,
         wallet: checksum,
-        walletLower: checksum.toLowerCase(),
         amountStr: amount,
         amountRaw,
         leafHash
@@ -1279,9 +1158,7 @@
       layers.push(next.slice());
       layer = next;
     }
-
-    const root = layers[layers.length - 1][0];
-    return { layers, root, byWallet, byMember };
+    return { layers, root: layers[layers.length - 1][0], byWallet, byMember };
   }
 
   function getProofByLeaf(targetHash) {
@@ -1304,7 +1181,6 @@
     return proof;
   }
 
-  // ===================== 链上读取 =====================
   async function createReadProvider() {
     for (const url of RPC_LIST) {
       try {
@@ -1315,94 +1191,33 @@
         console.warn("RPC failed:", url, e?.message);
       }
     }
-    throw new Error("所有公共 BSC RPC 均无法连接");
+    throw new Error("公共 BSC RPC 连接失败");
   }
 
   async function loadChainData() {
-    try {
-      await ensureEthers();
-      setRpcStatus("读取中", "warn");
-      if (!readProvider) readProvider = await createReadProvider();
+    await ensureEthers();
+    if (!readProvider) readProvider = await createReadProvider();
+    const contract = new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, readProvider);
+    const [cycle, fee, freeCap, paused] = await Promise.all([
+      contract.crashCycles(CYCLE_ID),
+      contract.claimFee(),
+      contract.FREE_CLAIM_CAP(),
+      contract.paused()
+    ]);
+    chainCycle = cycle;
+    chainClaimFee = fee;
+    chainFreeCap = freeCap;
+    chainPaused = paused;
 
-      const contract = new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, readProvider);
-      const [cycle, fee, freeCap, paused] = await Promise.all([
-        contract.crashCycles(CYCLE_ID),
-        contract.claimFee(),
-        contract.FREE_CLAIM_CAP(),
-        contract.paused()
-      ]);
-
-      chainCycle = cycle;
-      chainClaimFee = fee;
-      chainFreeCap = freeCap;
-      chainPaused = paused;
-      chainTotalClaimed = cycle.totalClaimed;
-
-      renderChainOverview();
-      setRpcStatus("链上数据已同步", "ok");
-
-      if (connectedAddress) {
-        await refreshConnectedState();
-      }
-    } catch (err) {
-      console.error(err);
-      setRpcStatus("RPC 读取失败，使用本地快照", "red");
-      // 优雅回退展示已确认数据
-      $("statPool").innerHTML = `8001 <small>SDT</small>`;
-      $("statOrders").innerHTML = `1,291,609.75 <small>U</small>`;
-      $("statClaimed").innerHTML = `0 <small>SDT</small>`;
-      $("statFee").innerHTML = `0.005 <small>BNB</small>`;
-      $("cyclePillText").textContent = "周期1 已崩盘（快照）";
-      $("cycleDot").className = "dot";
-      $("rActiveCrashed").textContent = "false / true";
-      $("rCrashTime").textContent = "1797533979";
-      $("rReleasePeriod").textContent = "86400000 秒（1000天）";
-      $("rTotalClaimed").textContent = "0";
-    }
-  }
-
-  function setRpcStatus(text, level) {
-    $("rpcText").textContent = text;
-    $("rpcDot").className = "dot " + (level === "ok" ? "" : level === "red" ? "red" : "warn");
-  }
-
-  function renderChainOverview() {
-    const c = chainCycle;
-    const pool = ethers.formatUnits(c.totalSDTFees, DECIMALS);
-    const orders = ethers.formatUnits(c.totalUSDTOrders, DECIMALS);
-    const claimed = ethers.formatUnits(c.totalClaimed, DECIMALS);
-    const fee = ethers.formatUnits(chainClaimFee, 18);
-
-    $("statPool").innerHTML = `${Number(pool).toLocaleString("en-US", { maximumFractionDigits: 2 })} <small>SDT</small>`;
-    $("statPoolRaw").textContent = "链上 totalSDTFees：" + c.totalSDTFees.toString();
-    $("statOrders").innerHTML = `${Number(orders).toLocaleString("en-US", { maximumFractionDigits: 2 })} <small>U</small>`;
-    $("statClaimed").innerHTML = `${Number(claimed).toLocaleString("en-US", { maximumFractionDigits: 2 })} <small>SDT</small>`;
-
-    const pct = c.totalSDTFees > 0n
-      ? Number((c.totalClaimed * 10000n) / c.totalSDTFees) / 100
-      : 0;
-    $("statClaimedPct").textContent = `周期累计领取进度 ${pct.toFixed(2)}%`;
-    $("statFee").innerHTML = `${fee} <small>BNB</small>`;
-    $("callFeeHint").textContent = `${fee} BNB`;
-
-    $("rActiveCrashed").textContent = `${c.isActive} / ${c.isCrashed}`;
-    $("rCrashTime").textContent = c.crashTime > 0n
-      ? `${c.crashTime.toString()}（${new Date(Number(c.crashTime) * 1000).toLocaleString()}）`
-      : "未崩盘";
-    $("rReleasePeriod").textContent = `${c.releasePeriod.toString()} 秒（${Number(c.releasePeriod) / 86400} 天）`;
-    $("rTotalClaimed").textContent = `${claimed} SDT`;
-
-    $("rootBox").textContent = c.merkleRoot;
-    if (c.isCrashed) {
-      $("cyclePillText").textContent = "周期1 已崩盘 · 可领取";
-      $("cycleDot").className = "dot";
+    if (cycle.isCrashed) {
+      $("topPillText").textContent = "周期1 已崩盘 · 可领取";
+      $("topDot").className = "dot";
     } else {
-      $("cyclePillText").textContent = "周期1 未崩盘";
-      $("cycleDot").className = "dot warn";
+      $("topPillText").textContent = "周期1 未崩盘";
+      $("topDot").className = "dot warn";
     }
   }
 
-  // ===================== 计算函数（严格对齐合约） =====================
   function calcTotalDeservedScaled(cycle, orderAmountRaw) {
     if (cycle.totalSDTFees === 0n || cycle.totalUSDTOrders === 0n) return 0n;
     return (10n ** 18n * orderAmountRaw * cycle.totalSDTFees) / cycle.totalUSDTOrders;
@@ -1417,15 +1232,18 @@
     return (totalDeservedScaled * elapsed) / (cycle.releasePeriod * 10n ** 18n);
   }
 
-  // ===================== 资格查询（本地） =====================
-  function lookupLocal(query) {
+  function showView(view) {
+    $("landingView").classList.toggle("hidden", view !== "landing");
+    $("notInListView").classList.toggle("hidden", view !== "notInList");
+    $("claimView").classList.toggle("hidden", view !== "claim");
+  }
+
+  // 快速查名单（不连钱包）
+  function quickLookup(query) {
     if (!merkle) merkle = buildMerkle();
     const q = query.trim();
     if (!q) return null;
-
-    if (/^\d+$/.test(q)) {
-      return merkle.byMember[q] || null;
-    }
+    if (/^\d+$/.test(q)) return merkle.byMember[q] || null;
     try {
       const addr = ethers.getAddress(q);
       return merkle.byWallet[addr.toLowerCase()] || null;
@@ -1434,36 +1252,15 @@
     }
   }
 
-  function renderLookupResult(info) {
-    const box = $("lookupResult");
-    if (!info) {
-      box.innerHTML = `<div class="notice error">未在 327 条名单中找到该地址 / 会员ID。</div>`;
-      return;
-    }
-    const proof = getProofByLeaf(info.leafHash);
-    box.innerHTML = `
-      <div class="notice success">
-        ✅ 命中名单：会员ID <b>${info.memberId}</b>，订单金额 <b>${info.amountStr} USDT</b><br>
-        钱包：<span style="font-family:var(--mono);font-size:12px;">${info.wallet}</span><br>
-        本地生成 Proof 深度：<b>${proof ? proof.length : 0}</b> 层。连接该钱包后即可读取链上实时可领金额。
-      </div>
-    `;
-  }
-
-  // ===================== 钱包连接 =====================
   async function connectWallet() {
     try {
       await ensureEthers();
       if (!window.ethereum) {
-        showGlobalStatus("未检测到浏览器钱包。请使用 MetaMask、TokenPocket 等钱包内置浏览器打开本页面。", "error");
+        alert("未检测到浏览器钱包，请使用 MetaMask / TokenPocket 等钱包内置浏览器打开");
         return;
       }
-
       const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-      if (!accounts || !accounts.length) {
-        showGlobalStatus("钱包未返回账户。", "error");
-        return;
-      }
+      if (!accounts || !accounts.length) return;
 
       const chainId = await window.ethereum.request({ method: "eth_chainId" });
       if (chainId !== BSC_CHAIN_ID_HEX) {
@@ -1484,58 +1281,45 @@
                 blockExplorerUrls: ["https://bscscan.com/"]
               }]
             });
-          } else {
-            throw switchErr;
-          }
+          } else throw switchErr;
         }
       }
 
       browserProvider = new ethers.BrowserProvider(window.ethereum);
       signer = await browserProvider.getSigner();
       connectedAddress = ethers.getAddress(await signer.getAddress());
-      $("walletDisplay").textContent = connectedAddress;
 
       if (!merkle) merkle = buildMerkle();
-      if (!chainCycle && readProvider) await loadChainData();
-      await refreshConnectedState();
+      if (!chainCycle) await loadChainData();
+
+      const info = merkle.byWallet[connectedAddress.toLowerCase()];
+      if (!info) {
+        $("notInListAddress").textContent = connectedAddress;
+        showView("notInList");
+        return;
+      }
+
+      selectedLeaf = info;
+      selectedProof = getProofByLeaf(info.leafHash);
+      showView("claim");
+      await refreshClaimState();
     } catch (err) {
       console.error(err);
-      showGlobalStatus("连接钱包失败：" + (err.shortMessage || err.message || String(err)), "error");
+      alert("连接失败：" + (err.shortMessage || err.message || String(err)));
     }
   }
 
-  async function refreshConnectedState() {
-    if (!connectedAddress) return;
-    if (!merkle) merkle = buildMerkle();
-    if (!readProvider) readProvider = await createReadProvider();
+  async function refreshClaimState() {
+    if (!connectedAddress || !selectedLeaf) return;
     if (!chainCycle) await loadChainData();
 
     const contract = new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, readProvider);
-    const info = merkle.byWallet[connectedAddress.toLowerCase()];
-
-    $("lookupBox").classList.remove("hidden");
-
-    if (!info) {
-      selectedLeaf = null;
-      selectedProof = null;
-      $("claimBox").classList.add("hidden");
-      $("notInListBox").classList.remove("hidden");
-      return;
-    }
-
-    $("notInListBox").classList.add("hidden");
-    $("claimBox").classList.remove("hidden");
-
-    selectedLeaf = info;
-    selectedProof = getProofByLeaf(info.leafHash);
-
     const [claimed, extra] = await Promise.all([
       contract.claimedAmount(CYCLE_ID, connectedAddress),
       contract.extraQuota(CYCLE_ID, connectedAddress)
     ]);
     selectedClaimed = claimed;
     selectedExtra = extra;
-
     updateClaimUI();
   }
 
@@ -1546,34 +1330,35 @@
 
     const totalDeservedScaled = calcTotalDeservedScaled(c, selectedLeaf.amountRaw);
     const totalNowRaw = calcClaimableRaw(c, selectedLeaf.amountRaw, nowSec);
-    const remainingRaw = totalNowRaw > selectedClaimed ? totalNowRaw - selectedClaimed : 0n;
+    remainingRaw = totalNowRaw > selectedClaimed ? totalNowRaw - selectedClaimed : 0n;
 
     const freeRemaining = selectedClaimed >= chainFreeCap ? 0n : chainFreeCap - selectedClaimed;
     const availableQuota = freeRemaining + selectedExtra;
+    maxCanClaimNow = remainingRaw < availableQuota ? remainingRaw : availableQuota;
 
-    // 实际最多本次可领 = min(remaining, availableQuota)
-    const maxCanClaimNow = remainingRaw < availableQuota ? remainingRaw : availableQuota;
+    $("walletAddrText").textContent = connectedAddress.slice(0, 6) + "..." + connectedAddress.slice(-4);
+    $("memberTag").textContent = "会员ID " + selectedLeaf.memberId;
+    $("remainingAmount").textContent = Number(ethers.formatUnits(remainingRaw, DECIMALS)).toLocaleString("en-US", { maximumFractionDigits: 4 });
+    $("orderAmountText").textContent = selectedLeaf.amountStr + " U";
+    $("claimedText").textContent = ethers.formatUnits(selectedClaimed, DECIMALS) + " SDT";
+    $("totalDeservedText").textContent = ethers.formatUnits(totalDeservedScaled, DECIMALS) + " SDT";
 
-    $("uMemberId").textContent = selectedLeaf.memberId;
-    $("uOrderAmount").textContent = selectedLeaf.amountStr + " USDT";
-    $("uTotalDeserved").textContent = ethers.formatUnits(totalDeservedScaled, DECIMALS) + " SDT";
-    $("uMaxClaimable").textContent = ethers.formatUnits(totalNowRaw, DECIMALS) + " SDT";
-    $("uClaimed").textContent = ethers.formatUnits(selectedClaimed, DECIMALS) + " SDT";
-    $("uRemaining").textContent = ethers.formatUnits(remainingRaw, DECIMALS) + " SDT";
-    $("uQuota").textContent = ethers.formatUnits(availableQuota, DECIMALS) + " SDT";
-    $("uFee").textContent = ethers.formatUnits(chainClaimFee, 18) + " BNB";
-
-    $("uLeafHash").textContent = selectedLeaf.leafHash;
-    $("uOrderAmountRaw").textContent = selectedLeaf.amountRaw.toString();
-    $("uProofBox").textContent = JSON.stringify(selectedProof, null, 2);
-
-    // 释放进度条
     const relPct = c.releasePeriod > 0n
-      ? Math.min(100, Number(((BigInt(nowSec) - c.crashTime) * 10000n) / c.releasePeriod) / 100)
+      ? Math.min(100, Math.max(0, Number(((BigInt(nowSec) - c.crashTime) * 10000n) / c.releasePeriod) / 100))
       : 0;
-    const safeRel = Math.max(0, relPct);
-    $("releasePctText").textContent = `${safeRel.toFixed(2)}%`;
-    $("releaseProgress").style.width = `${safeRel}%`;
+    $("releasePctText").textContent = relPct.toFixed(2) + "%";
+    $("releaseProgress").style.width = relPct + "%";
+
+    $("feeHint").textContent = "本次需附带手续费 " + ethers.formatUnits(chainClaimFee, 18) + " BNB + Gas";
+    $("claimableSubline").textContent = "当前累计可领 " + ethers.formatUnits(totalNowRaw, DECIMALS) + " SDT，按 1000 天线性释放";
+
+    $("maxClaimableText").textContent = ethers.formatUnits(totalNowRaw, DECIMALS) + " SDT";
+    $("quotaText").textContent = ethers.formatUnits(availableQuota, DECIMALS) + " SDT";
+    $("orderAmountRawText").textContent = selectedLeaf.amountRaw.toString();
+    $("leafHashText").textContent = selectedLeaf.leafHash;
+    $("rootText").textContent = c.merkleRoot;
+    $("cycleStateText").textContent = `active=${c.isActive}, crashed=${c.isCrashed}, paused=${chainPaused}`;
+    $("proofBox").textContent = JSON.stringify(selectedProof, null, 2);
 
     const claimBtn = $("claimBtn");
     if (chainPaused) {
@@ -1587,59 +1372,36 @@
       claimBtn.textContent = remainingRaw === 0n ? "当前无可领取金额" : "可用额度不足";
     } else {
       claimBtn.disabled = false;
-      claimBtn.textContent = `🚀 一键领取补偿（最多 ${ethers.formatUnits(maxCanClaimNow, DECIMALS)} SDT）`;
+      claimBtn.textContent = "🚀 一键领取补偿";
     }
-    window.__maxCanClaimNow = maxCanClaimNow;
-    window.__remainingRaw = remainingRaw;
-    window.__availableQuota = availableQuota;
   }
 
-  function showGlobalStatus(text, type = "warn") {
-    const el = $("globalStatus");
-    el.className = "notice " + type;
-    el.textContent = text;
-    el.classList.remove("hidden");
-  }
-
-  function showTxStatus(html, type = "warn") {
+  function showTx(html, type = "warn") {
     const el = $("txStatus");
     el.className = "notice " + type;
     el.innerHTML = html;
     el.classList.remove("hidden");
   }
 
-  // ===================== 领取 =====================
   async function doClaim() {
     try {
-      if (!signer || !connectedAddress || !selectedLeaf || !selectedProof) {
-        showGlobalStatus("请先连接符合条件的钱包。", "warn");
-        return;
-      }
+      if (!signer || !connectedAddress || !selectedLeaf || !selectedProof) return;
       if (!chainCycle) await loadChainData();
-      if (!chainCycle.isCrashed) {
-        showGlobalStatus("周期1尚未崩盘，无法领取。", "error");
+      if (!chainCycle.isCrashed || chainPaused) {
+        showTx("当前周期状态不可领取", "error");
         return;
       }
-      if (chainPaused) {
-        showGlobalStatus("合约当前处于暂停状态。", "error");
-        return;
-      }
-
-      const maxCanClaimNow = window.__maxCanClaimNow || 0n;
-      const remainingRaw = window.__remainingRaw || 0n;
       if (remainingRaw === 0n) {
-        showGlobalStatus("当前没有可领取余额。", "warn");
+        showTx("当前没有剩余可领金额", "warn");
         return;
       }
 
       const inputStr = $("claimAmountInput").value.trim();
-      let claimAmountRaw;
-      if (inputStr === "" || inputStr === "0") {
-        claimAmountRaw = 0n; // 合约自动取最大
-      } else {
+      let claimAmountRaw = 0n;
+      if (inputStr !== "" && inputStr !== "0") {
         claimAmountRaw = ethers.parseUnits(inputStr, DECIMALS);
         if (claimAmountRaw > maxCanClaimNow) {
-          throw new Error("输入的领取金额超过当前可领/可用额度");
+          throw new Error("输入金额超过当前可领/可用额度");
         }
         if (claimAmountRaw < remainingRaw && claimAmountRaw < MIN_CLAIM_AMOUNT) {
           throw new Error("部分领取金额过小");
@@ -1647,10 +1409,10 @@
       }
 
       const contract = new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, signer);
-      const claimBtn = $("claimBtn");
-      claimBtn.disabled = true;
-      claimBtn.textContent = "请在钱包中确认交易...";
-      showTxStatus("正在发起交易，请在钱包中确认...", "warn");
+      const btn = $("claimBtn");
+      btn.disabled = true;
+      btn.textContent = "请在钱包确认...";
+      showTx("正在发起交易，请在钱包中确认...", "warn");
 
       const tx = await contract.claimCompensation(
         CYCLE_ID,
@@ -1660,52 +1422,51 @@
         { value: chainClaimFee }
       );
 
-      showTxStatus(`交易已广播，等待链上确认...<br>哈希：<a target="_blank" rel="noopener" href="https://bscscan.com/tx/${tx.hash}">${tx.hash}</a>`, "warn");
-
+      showTx(`交易已广播，等待确认...<br><a target="_blank" rel="noopener" href="https://bscscan.com/tx/${tx.hash}">${tx.hash}</a>`, "warn");
       await tx.wait();
-      showTxStatus(`✅ 领取成功！<br>交易哈希：<a target="_blank" rel="noopener" href="https://bscscan.com/tx/${tx.hash}">${tx.hash}</a>`, "success");
-      toast("领取成功");
+      showTx(`✅ 领取成功！<br><a target="_blank" rel="noopener" href="https://bscscan.com/tx/${tx.hash}">${tx.hash}</a>`, "success");
 
       await loadChainData();
-      await refreshConnectedState();
-      // 恢复按钮状态（刷新后会自动更新）
+      await refreshClaimState();
     } catch (err) {
       console.error(err);
-      const msg = err?.shortMessage || err?.reason || err?.message || String(err);
-      showTxStatus("❌ 领取失败：" + msg, "error");
-      const claimBtn = $("claimBtn");
-      claimBtn.disabled = false;
+      showTx("❌ 领取失败：" + (err?.shortMessage || err?.reason || err?.message || String(err)), "error");
       updateClaimUI();
     }
   }
 
-  // ===================== 事件绑定 =====================
-  function bindEvents() {
+  function bind() {
     $("connectBtn").addEventListener("click", connectWallet);
-    $("headerConnectBtn").addEventListener("click", connectWallet);
-    $("refreshChainBtn").addEventListener("click", loadChainData);
+    $("switchWalletBtn").addEventListener("click", connectWallet);
+    $("switchWalletBtn2").addEventListener("click", connectWallet);
+    $("refreshBtn").addEventListener("click", async () => {
+      await loadChainData();
+      await refreshClaimState();
+      toast("已刷新");
+    });
     $("claimBtn").addEventListener("click", doClaim);
 
-    $("lookupBtn").addEventListener("click", () => {
-      const q = $("lookupInput").value;
-      const info = lookupLocal(q);
-      renderLookupResult(info);
+    $("toggleQuickLookup").addEventListener("click", () => {
+      const box = $("quickLookupBox");
+      box.classList.toggle("hidden");
     });
-    $("lookupInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") $("lookupBtn").click();
+
+    $("quickLookupBtn").addEventListener("click", () => {
+      const info = quickLookup($("quickLookupInput").value);
+      const box = $("quickLookupResult");
+      if (!info) {
+        box.innerHTML = `<div class="notice error">未在 327 条名单中找到</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="notice success">命中名单：会员ID <b>${info.memberId}</b>，订单金额 <b>${info.amountStr} USDT</b>。连接该钱包即可领取。</div>`;
     });
 
     $("fillMaxBtn").addEventListener("click", () => {
-      const max = window.__maxCanClaimNow || 0n;
-      $("claimAmountInput").value = ethers.formatUnits(max, DECIMALS);
+      $("claimAmountInput").value = ethers.formatUnits(maxCanClaimNow, DECIMALS);
     });
 
     $("copyProofBtn").addEventListener("click", () => {
-      if (!selectedProof) return;
-      copyText(JSON.stringify(selectedProof), "Proof 已复制");
-    });
-    $("copyRootBtn").addEventListener("click", () => {
-      copyText($("rootBox").textContent.trim(), "Merkle Root 已复制");
+      if (selectedProof) copyText(JSON.stringify(selectedProof), "Proof 已复制");
     });
 
     if (window.ethereum) {
@@ -1713,58 +1474,53 @@
         if (!accounts || !accounts.length) {
           connectedAddress = null;
           signer = null;
-          $("walletDisplay").textContent = "尚未连接";
-          $("claimBox").classList.add("hidden");
-          $("notInListBox").classList.add("hidden");
+          selectedLeaf = null;
+          showView("landing");
           return;
         }
         connectedAddress = ethers.getAddress(accounts[0]);
-        $("walletDisplay").textContent = connectedAddress;
         if (browserProvider) signer = await browserProvider.getSigner();
-        await refreshConnectedState();
+        if (!merkle) merkle = buildMerkle();
+        const info = merkle.byWallet[connectedAddress.toLowerCase()];
+        if (!info) {
+          $("notInListAddress").textContent = connectedAddress;
+          showView("notInList");
+        } else {
+          selectedLeaf = info;
+          selectedProof = getProofByLeaf(info.leafHash);
+          showView("claim");
+          await refreshClaimState();
+        }
       });
-      window.ethereum.on?.("chainChanged", () => {
-        window.location.reload();
-      });
+      window.ethereum.on?.("chainChanged", () => window.location.reload());
     }
 
-    // 每 15 秒刷新一次当前可领金额（线性释放增长）
     setInterval(() => {
-      if (selectedLeaf && chainCycle) {
+      if (selectedLeaf && chainCycle && !$("claimView").classList.contains("hidden")) {
         updateClaimUI();
       }
     }, 15000);
   }
 
-  // ===================== 启动 =====================
   async function init() {
     try {
       await ensureEthers();
       merkle = buildMerkle();
-      // 校验本地 Merkle Root 与上链值一致
-      if (merkle.root.toLowerCase() !== EXPECTED_ROOT.toLowerCase()) {
-        console.warn("本地 Merkle Root 与预期不一致", merkle.root, EXPECTED_ROOT);
-      }
-      $("rootBox").textContent = merkle.root;
+      $("rootText").textContent = merkle.root;
       $("contractLink").textContent = CONTRACT_ADDR;
       $("contractLink").href = `https://bscscan.com/address/${CONTRACT_ADDR}`;
-      $("heroContractShort").textContent = CONTRACT_ADDR.slice(0, 6) + "..." + CONTRACT_ADDR.slice(-4);
+      bind();
 
-      bindEvents();
-      await loadChainData();
-
-      // 若已有已授权账户，尝试静默读取地址
-      if (window.ethereum) {
-        try {
-          const accounts = await window.ethereum.request({ method: "eth_accounts" });
-          if (accounts && accounts.length) {
-            $("walletDisplay").textContent = ethers.getAddress(accounts[0]);
-          }
-        } catch {}
+      // 后台静默抓取链上数据，但不渲染复杂面板
+      try {
+        await loadChainData();
+      } catch (e) {
+        console.warn("后台链上数据加载失败，连接后会重试", e);
+        $("topPillText").textContent = "BNB Chain";
+        $("topDot").className = "dot warn";
       }
-    } catch (err) {
-      console.error(err);
-      setRpcStatus("初始化异常", "red");
+    } catch (e) {
+      console.error(e);
     }
   }
 
